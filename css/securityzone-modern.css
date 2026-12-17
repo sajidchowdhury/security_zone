@@ -345,3 +345,101 @@ html,body {
     margin-bottom: 8px;
   }
 }
+
+/* SETUP MODULE — visual-only improvements */
+.sz-module-setup > .breadcrumb {
+  margin: 0 0 20px;
+  padding: 13px 17px;
+  background: var(--sz-surface);
+  border: 1px solid var(--sz-border);
+  border-radius: 8px;
+  color: var(--sz-muted);
+}
+
+.sz-module-setup #load_content {
+  color: var(--sz-text);
+}
+
+.sz-module-setup #load_content h1,
+.sz-module-setup #load_content h2,
+.sz-module-setup #load_content h3,
+.sz-module-setup #load_content h4 {
+  color: var(--sz-text);
+  font-weight: 650;
+}
+
+.sz-module-setup #load_content .panel,
+.sz-module-setup #load_content .panel-default {
+  background: var(--sz-surface);
+  border: 1px solid var(--sz-border);
+  border-radius: 10px;
+  box-shadow: var(--sz-shadow);
+  overflow: hidden;
+}
+
+.sz-module-setup #load_content .panel-heading {
+  padding: 14px 18px;
+  background: var(--sz-soft);
+  border-bottom: 1px solid var(--sz-border);
+}
+
+.sz-module-setup #load_content .panel-title {
+  color: var(--sz-text);
+  font-weight: 700;
+}
+
+.sz-module-setup #load_content .panel-body {
+  padding: 18px;
+  color: var(--sz-text);
+}
+
+.sz-module-setup #load_content .form-group {
+  margin-bottom: 17px;
+}
+
+.sz-module-setup #load_content label {
+  color: var(--sz-text);
+  font-weight: 600;
+}
+
+.sz-module-setup #load_content .form-control {
+  width: 100%;
+  min-height: 38px;
+  border-radius: 6px;
+  border: 1px solid var(--sz-border);
+  background: var(--sz-surface);
+  color: var(--sz-text);
+}
+
+.sz-module-setup #load_content .table-responsive {
+  border: 1px solid var(--sz-border);
+  border-radius: 8px;
+}
+
+.sz-module-setup #load_content .table {
+  margin-bottom: 0;
+}
+
+.sz-module-setup #load_content .btn {
+  font-weight: 600;
+}
+
+.sz-module-setup #load_content .nav-tabs {
+  border-bottom-color: var(--sz-border);
+}
+
+.sz-module-setup #load_content .nav-tabs > li > a {
+  border-radius: 6px 6px 0 0;
+}
+
+:root[data-sz-theme="dark"] .sz-module-setup #load_content .panel-heading,
+:root[data-sz-theme="dark"] .sz-module-setup #load_content .panel-body {
+  background: var(--sz-surface);
+  color: var(--sz-text);
+}
+
+@media(max-width:767px) {
+  .sz-module-setup #load_content .panel-body {
+    padding: 12px;
+  }
+}

@@ -33,7 +33,7 @@ $topbar = SETUP::TOP_BAR($_GET['page_identity'],'');
       
 
 
-                <div class="page-content-wrap">
+                <div class="page-content-wrap sz-module-setup">
 
                 <ul class="breadcrumb">
                     <li><a href="#">Administration Module </a></li>                    
