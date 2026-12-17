@@ -170,3 +170,178 @@ html,body {
     color:#000!important;
   }
 }
+
+/* =========================================================
+   SECURITYZONE DASHBOARD — PRESENTATION ONLY
+   Existing PHP, SQL, calculations and JavaScript unchanged.
+   ========================================================= */
+
+.page-content-wrap .widget {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--sz-border);
+  border-radius: 12px;
+  box-shadow: var(--sz-shadow);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.page-content-wrap .widget:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(15,23,42,.10);
+}
+
+.page-content-wrap .widget-default,
+.page-content-wrap .widget-info {
+  background: var(--sz-surface);
+  color: var(--sz-text);
+}
+
+.page-content-wrap .widget-title {
+  color: var(--sz-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.page-content-wrap .widget-subtitle {
+  color: var(--sz-muted);
+  font-size: 11px;
+}
+
+.page-content-wrap .widget-int {
+  color: var(--sz-text);
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -.5px;
+}
+
+.page-content-wrap .widget-data {
+  color: var(--sz-text);
+}
+
+.page-content-wrap .widget-data .widget-int {
+  color: var(--sz-text);
+  font-size: 27px;
+  font-weight: 700;
+}
+
+.page-content-wrap .widget-item-icon .widget-item-left {
+  color: var(--sz-primary);
+}
+
+.page-content-wrap .widget.widget-info {
+  border-left: 4px solid var(--sz-primary);
+}
+
+.page-content-wrap .widget.widget-info .widget-big-int {
+  color: var(--sz-text);
+  font-weight: 700;
+}
+
+.page-content-wrap .panel {
+  border: 1px solid var(--sz-border);
+  border-radius: 11px;
+  box-shadow: var(--sz-shadow);
+}
+
+.page-content-wrap .panel-heading {
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--sz-border);
+}
+
+.page-content-wrap .panel-title-box h3 {
+  color: var(--sz-text);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .3px;
+}
+
+.page-content-wrap .panel-title-box span {
+  color: var(--sz-muted);
+  font-size: 11px;
+}
+
+.page-content-wrap .chart-holder,
+.page-content-wrap #chart-1,
+.page-content-wrap #chart-2 {
+  min-height: 280px;
+}
+
+.page-content-wrap .table-responsive {
+  border-radius: 8px;
+}
+
+.page-content-wrap .table {
+  margin-bottom: 0;
+}
+
+.page-content-wrap .table th {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.page-content-wrap .table td {
+  vertical-align: middle;
+}
+
+.page-content-wrap #serial_no {
+  border-radius: 7px;
+  min-height: 40px;
+}
+
+.page-content-wrap #search_invoice {
+  min-height: 39px;
+  padding-left: 18px;
+  padding-right: 18px;
+  font-weight: 600;
+}
+
+.page-content-wrap a.label {
+  display: inline-block;
+  margin: 3px 5px 7px 0;
+  padding: 9px 14px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .35px;
+  cursor: pointer;
+  transition: filter .15s ease, transform .15s ease;
+}
+
+.page-content-wrap a.label:hover {
+  filter: brightness(.93);
+  transform: translateY(-1px);
+}
+
+.page-content-wrap .form-group {
+  margin-bottom: 15px;
+}
+
+:root[data-sz-theme="dark"] .page-content-wrap .widget,
+:root[data-sz-theme="dark"] .page-content-wrap .panel {
+  background: var(--sz-surface);
+  color: var(--sz-text);
+  border-color: var(--sz-border);
+}
+
+:root[data-sz-theme="dark"] .page-content-wrap .widget-title,
+:root[data-sz-theme="dark"] .page-content-wrap .widget-subtitle,
+:root[data-sz-theme="dark"] .page-content-wrap .widget-data,
+:root[data-sz-theme="dark"] .page-content-wrap .widget-int {
+  color: var(--sz-text);
+}
+
+@media(max-width:767px) {
+  .page-content-wrap .widget-int {
+    font-size: 21px;
+  }
+
+  .page-content-wrap .panel-heading {
+    padding: 13px;
+  }
+
+  .page-content-wrap a.label {
+    margin-bottom: 8px;
+  }
+}
