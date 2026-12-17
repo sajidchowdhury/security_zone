@@ -160,3 +160,4 @@
 
 </script>
 
+<script type="text/javascript" src="js/securityzone-ui.js"></script>
