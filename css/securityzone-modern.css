@@ -443,3 +443,246 @@ html,body {
     padding: 12px;
   }
 }
+
+/* ==========================================================
+   SECURITYZONE - SALES MODULE UI
+   Presentation only. No business logic or form behavior.
+   ========================================================== */
+
+.sz-sales-module {
+    padding: 18px 20px 28px;
+    min-height: calc(100vh - 110px);
+}
+
+.sz-sales-module .breadcrumb {
+    background: var(--sz-surface, #ffffff);
+    border: 1px solid var(--sz-border, #e5e7eb);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin: 0 0 18px;
+}
+
+.sz-sales-module .panel {
+    background: var(--sz-surface, #ffffff);
+    border: 1px solid var(--sz-border, #e5e7eb);
+    border-radius: 12px;
+    box-shadow: 0 3px 14px rgba(15, 23, 42, .045);
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.sz-sales-module .panel-heading {
+    background: var(--sz-surface, #ffffff);
+    border-bottom: 1px solid var(--sz-border, #e5e7eb);
+    padding: 15px 18px;
+    font-weight: 650;
+}
+
+.sz-sales-module .panel-body {
+    padding: 18px;
+}
+
+.sz-sales-module .table-responsive {
+    border: 0;
+}
+
+.sz-sales-module table.table {
+    background: var(--sz-surface, #ffffff);
+    color: var(--sz-text, #1f2937);
+    border-color: var(--sz-border, #e5e7eb);
+    margin-bottom: 0;
+}
+
+.sz-sales-module table.table > thead > tr > th {
+    background: var(--sz-surface-muted, #f3f6fa);
+    color: var(--sz-text, #1f2937);
+    font-weight: 650;
+    border-bottom: 1px solid var(--sz-border, #e5e7eb);
+    padding: 11px 10px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.sz-sales-module table.table > tbody > tr > td,
+.sz-sales-module table.table > tbody > tr > th {
+    border-color: var(--sz-border, #e5e7eb);
+    padding: 10px;
+    vertical-align: middle;
+}
+
+.sz-sales-module table.table-striped > tbody > tr:nth-of-type(odd) {
+    background: var(--sz-surface-subtle, #f9fafb);
+}
+
+.sz-sales-module table.table-hover > tbody > tr:hover {
+    background: var(--sz-hover, #eef4ff);
+}
+
+.sz-sales-module .form-control {
+    min-height: 38px;
+    border: 1px solid var(--sz-border, #d8dee8);
+    border-radius: 8px;
+    background: var(--sz-input-bg, #ffffff);
+    color: var(--sz-text, #1f2937);
+    box-shadow: none;
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.sz-sales-module .form-control:focus {
+    border-color: var(--sz-primary, #3975d7);
+    box-shadow: 0 0 0 3px rgba(57, 117, 215, .12);
+}
+
+.sz-sales-module input[readonly],
+.sz-sales-module input[READONLY] {
+    background: var(--sz-surface-muted, #f3f6fa);
+}
+
+.sz-sales-module label,
+.sz-sales-module th {
+    color: var(--sz-text, #1f2937);
+}
+
+.sz-sales-module .btn {
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 8px 15px;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.sz-sales-module .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 9px rgba(15, 23, 42, .10);
+}
+
+.sz-sales-module .btn-info,
+.sz-sales-module .btn-primary {
+    background: var(--sz-primary, #3975d7);
+    border-color: var(--sz-primary, #3975d7);
+    color: #fff;
+}
+
+.sz-sales-module .btn-danger {
+    color: #fff;
+}
+
+.sz-sales-module .salestable,
+.sz-sales-module .salestable2 {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.sz-sales-module #table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--sz-border, #e5e7eb);
+    border-radius: 9px;
+}
+
+.sz-sales-module #search-listing {
+    position: relative;
+    z-index: 5;
+}
+
+.sz-sales-module #mess_box,
+.sz-sales-module .help-block {
+    font-size: 13px;
+}
+
+.sz-sales-module #laod_report,
+.sz-sales-module #invoice_load,
+.sz-sales-module #load_table {
+    margin-top: 16px;
+}
+
+.sz-sales-module .form-group {
+    margin-bottom: 16px;
+}
+
+.sz-sales-module .required.control-label:after {
+    color: #dc4545;
+}
+
+@media (max-width: 767px) {
+    .sz-sales-module {
+        padding: 12px 8px 22px;
+    }
+
+    .sz-sales-module .panel-body {
+        padding: 12px;
+    }
+
+    .sz-sales-module .breadcrumb {
+        padding: 10px 12px;
+        margin-bottom: 12px;
+    }
+
+    .sz-sales-module table.table > thead > tr > th,
+    .sz-sales-module table.table > tbody > tr > td,
+    .sz-sales-module table.table > tbody > tr > th {
+        padding: 8px;
+    }
+
+    .sz-sales-module .btn {
+        max-width: 100%;
+        white-space: normal;
+    }
+
+    .sz-sales-module .form-control {
+        font-size: 14px;
+    }
+}
+
+/* Dark theme */
+html[data-sz-theme="dark"] .sz-sales-module .panel,
+html[data-sz-theme="dark"] .sz-sales-module .panel-heading,
+html[data-sz-theme="dark"] .sz-sales-module .panel-body,
+html[data-sz-theme="dark"] .sz-sales-module .breadcrumb,
+html[data-sz-theme="dark"] .sz-sales-module table.table {
+    background: var(--sz-surface, #182230);
+    color: var(--sz-text, #e5eaf1);
+    border-color: var(--sz-border, #344154);
+}
+
+html[data-sz-theme="dark"] .sz-sales-module table.table > thead > tr > th {
+    background: var(--sz-surface-muted, #202d3d);
+    color: var(--sz-text, #e5eaf1);
+    border-color: var(--sz-border, #344154);
+}
+
+html[data-sz-theme="dark"] .sz-sales-module table.table > tbody > tr > td,
+html[data-sz-theme="dark"] .sz-sales-module table.table > tbody > tr > th {
+    color: var(--sz-text, #e5eaf1);
+    border-color: var(--sz-border, #344154);
+}
+
+html[data-sz-theme="dark"] .sz-sales-module table.table-striped > tbody > tr:nth-of-type(odd) {
+    background: var(--sz-surface-subtle, #1d2938);
+}
+
+html[data-sz-theme="dark"] .sz-sales-module table.table-hover > tbody > tr:hover {
+    background: var(--sz-hover, #29394e);
+}
+
+html[data-sz-theme="dark"] .sz-sales-module .form-control {
+    background: var(--sz-input-bg, #202d3d);
+    color: var(--sz-text, #e5eaf1);
+    border-color: var(--sz-border, #435168);
+}
+
+html[data-sz-theme="dark"] .sz-sales-module .form-control[readonly],
+html[data-sz-theme="dark"] .sz-sales-module .form-control[READONLY] {
+    background: var(--sz-surface-muted, #202d3d);
+}
+
+@media print {
+    .sz-sales-module {
+        padding: 0;
+        min-height: 0;
+    }
+
+    .sz-sales-module .panel {
+        box-shadow: none;
+        border: 0;
+    }
+}
