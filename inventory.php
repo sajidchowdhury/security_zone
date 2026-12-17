@@ -25,7 +25,7 @@ $topbar = SETUP::TOP_BAR($_GET['page_identity'],'');
 
              
 
-                <div class="page-content-wrap">
+                <div class="page-content-wrap sz-inventory-module">
 
               
              
