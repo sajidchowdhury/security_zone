@@ -1,0 +1,6 @@
+{
+  "server": "127.0.0.1",
+  "dbname": "security_zone",
+  "user": "your_db_user",
+  "pass": "your_db_password"
+}
