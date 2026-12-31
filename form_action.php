@@ -1042,6 +1042,8 @@ for ($x = 0; $x < $_POST['total_item']; $x++) {
 
 }else if($_POST['action'] == 'save_expense_transection' ){
 
+    try{
+
     
 
 
@@ -1147,6 +1149,11 @@ for ($x = 0; $x < $_POST['total_item']; $x++) {
 
 	}
 
+
+
+    }catch (Throwable $e){
+        echo 'Server error: '.$e->getMessage();
+    }
 
 
 }else if ($_POST['action'] == 'save_supplier'){
@@ -1730,6 +1737,8 @@ print $mess;
  
 }else if($_POST['action'] == 'save_customer_transection' ){
 
+    try{
+
 	$transection_head_id= clean($_POST['transection_head_id']);
 $transection_by= clean($_POST['transection_by']);
 	$transection_by_id= clean($_POST['transection_by_id']);
@@ -1831,7 +1840,14 @@ $transection_by= clean($_POST['transection_by']);
 
 
 
+    }catch (Throwable $e){
+        echo 'Server error: '.$e->getMessage();
+    }
+
+
 }else if($_POST['action'] == 'save_income_transection' ){
+
+    try{
 
 
 	$transection_type = clean($_POST['tr_type']);
@@ -1930,6 +1946,11 @@ $transection_by= clean($_POST['transection_by']);
 	}
 
 	}
+
+    }catch (Throwable $e){
+        echo 'Server error: '.$e->getMessage();
+    }
+
 
 }else if ($_POST['action'] == 'save_employee_data'){
 
