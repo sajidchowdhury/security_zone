@@ -6,8 +6,8 @@ if($_GET['related_id'] == 'New'){
     $related_id = 'new_id';
     $transection_head_id ='';
     $note = '';
-    $transection_by = '';
-    $transection_by_id ='';
+    $transection_by = 'Cash';
+    $transection_by_id =0;
     $transection_to_id = '0';
     $amount  = '0.00';
     $code = '';

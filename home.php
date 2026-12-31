@@ -21,7 +21,7 @@ $topbar = SETUP::TOP_BAR($_GET['page_identity'],'');
             
             <!-- PAGE CONTENT -->
             <div class="page-content" >
-                asdasd
+                
                 
                <div id="load_breadcrumb"><?php print $topbar['top_bar_content'];?></div>
 

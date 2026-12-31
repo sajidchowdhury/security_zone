@@ -1,19 +1,22 @@
-<?php 
+<?php
 
-if($_GET['related_id'] == 'New'){
+if ($_GET['related_id'] == 'New') {
 
+    
     $related_id = 'new_id';
-    $transection_head_id ='44';
+    $transection_head_id = '44';
     $note = '';
-    $transection_by = '';
-    $transection_by_id ='';
+    $transection_by = 'Cash';
+    $transection_by_id = 0;
     $transection_to_id = '';
-    $amount  = '0.00';
+    $amount = '0.00';
     $code = '';
     $due = 0.00;
-}else{
-    $DATA  = SETUP::ACCOUNT_TRANSECTION($_GET['related_id']);
+    
 
+} else {
+
+    $DATA = SETUP::ACCOUNT_TRANSECTION($_GET['related_id']);
 
     $related_id = $DATA['id'];
     $transection_head_id = $DATA['transection_head_id'];
@@ -21,20 +24,27 @@ if($_GET['related_id'] == 'New'){
     $transection_to_id = $DATA['transection_to_id'];
     $note = $DATA['note'];
     $code = $DATA['code'];
-    
-    
+
     $transection_by = $DATA['transection_by'];
     $transection_by_id = $DATA['transection_by_id'];
 
-    $info_due  = FIND::SUPPLIER_CLOSING_LEDGER($transection_to_id, date($DATA['transection_date'], strtotime('+1 day')));
-    $due = number_format((float)( $info_due['closing'] ), 2, '.', '') ;
+    
+    $info_due = FIND::SUPPLIER_CLOSING_LEDGER(
+        $transection_to_id,
+        date($DATA['transection_date'], strtotime('+1 day'))
+    );
 
+    $due = number_format(
+        (float)($info_due['closing']),
+        2,
+        '.',
+        ''
+    );
 }
 
-
-
-
 ?>
+
+
 
 <ul class="breadcrumb">
     <li><a href="#">Accounts </a></li>           

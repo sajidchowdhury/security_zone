@@ -1039,119 +1039,156 @@ for ($x = 0; $x < $_POST['total_item']; $x++) {
   }
 
   print "Update Success";
+  
+  
+  
+}else if ($_POST['action'] == 'save_expense_transection') {
 
-}else if($_POST['action'] == 'save_expense_transection' ){
+    try {
 
-    try{
+        // -----------------------------------------
+        // 1. Read submitted values safely
+        // -----------------------------------------
 
-    
+        $related_id = $_POST['related_id'] ?? '';
 
+        $transection_type = 'EXPENSE';
 
-	$transection_type= 'EXPENSE';
+        $transection_head_id = clean($_POST['transection_head_id'] ?? '');
+        $amount = clean($_POST['receive_now'] ?? '0');
 
-	$transection_head_id= clean($_POST['transection_head_id']);
-	$amount= clean($_POST['receive_now']);
-	$transection_by= clean($_POST['transection_by']);
-	$transection_by_id= clean($_POST['transection_by_id']);
-	$transection_to= clean($_POST['transection_to']);
-	$transection_to_id= clean($_POST['transection_to_id']);
-	$note= clean($_POST['note']);
-	$data_inserted_from= clean($_POST['data_inserted_from']);
-	$ledger_id= clean($_POST['ledger_id']);
+        $transection_by = clean($_POST['transection_by'] ?? '');
+        $transection_by_id = clean($_POST['transection_by_id'] ?? '');
 
+        $transection_to = clean($_POST['transection_to'] ?? '');
+        $transection_to_id = clean($_POST['transection_to_id'] ?? '');
 
+        $note = clean($_POST['note'] ?? '');
+        $data_inserted_from = clean($_POST['data_inserted_from'] ?? '');
+        $ledger_id = clean($_POST['ledger_id'] ?? '');
 
+        // -----------------------------------------
+        // 2. Validate payment method and account
+        // -----------------------------------------
 
-	if($_POST['related_id'] == 'new_id' ){
+        if ($transection_by === 'Cash') {
 
+            $transection_by_id = '0';
 
-		$TRANSECTIONE = SETUP::SETUP_CODE_INSERT_DATA('account_transection');
+        } elseif (in_array(
+            $transection_by,
+            ['Bank', 'Mobile-Banking'],
+            true
+        )) {
 
-		$CODE = $TRANSECTIONE['related_code'];
-		$id = $TRANSECTIONE['last_id'];
+            if (
+                $transection_by_id === '' ||
+                !ctype_digit((string)$transection_by_id) ||
+                (int)$transection_by_id <= 0
+            ) {
+                throw new Exception('Please select a valid payment account.');
+            }
 
-		$query = DB::conn()->prepare("UPDATE `account_transection` 
+        } else {
 
-		SET
-		`transection_type` = '".$transection_type."',
-        `ledger_id` = '".$ledger_id."',
-        `transection_head_id` = '".$transection_head_id."',
-        `transection_to` = '".$transection_to."',
-        `transection_to_id` = '".$transection_to_id."',
-		`transection_by` = '".$transection_by."',
-		`transection_by_id` = '".$transection_by_id."',
-        `note` = '".$note."',
-		`status` = 'Done',
-        `transection_date` =  '" . date("Y-m-d") . "',
-		`out_amount` = 	'".$amount."',
-		`data_inserted_from` = 	'".$data_inserted_from."',
-		`date` = '" . date("Y-m-d") . "',
-		`time` =  '" . date("h:i:s a") . "',
-		`poster` =   '" . $_SESSION['SECURITYZONE_SESS_MEMBER_ID'] . "',
-		`brunch_id` =   '" . $_SESSION['SZ_USER_BRUNCH'] . "',
-		`lastupdate` =  '" . $_SESSION['SECURITYZONE_SESS_MEMBER_ID'] . ' Date: ' . date("d-M-Y") . ' IP ' . $_SERVER['REMOTE_ADDR'] . "'
+            throw new Exception('Invalid payment method.');
+        }
 
+        // -----------------------------------------
+        // 3. Validate required fields and amount
+        // -----------------------------------------
 
-		WHERE `id` = '".$TRANSECTIONE['last_id']."'");
+        if ($related_id === '') {
+            throw new Exception('Transaction reference is missing.');
+        }
 
-		$query->execute();
+        if ($transection_head_id === '') {
+            throw new Exception('Expense head is required.');
+        }
 
+        if ($transection_to_id === '') {
+            throw new Exception('Expense category or recipient is required.');
+        }
 
-		if ($query) {
-			echo 'Insert Success' ;
-		} 
-		else {
-			echo 'Insert Failed';
-		}
+        if (!is_numeric($amount) || (float)$amount <= 0) {
+            throw new Exception('Please enter a valid expense amount.');
+        }
 
+        // -----------------------------------------
+        // 4. Insert new or update existing expense
+        // -----------------------------------------
 
+        if ($related_id === 'new_id') {
 
+            $TRANSECTIONE = SETUP::SETUP_CODE_INSERT_DATA(
+                'account_transection'
+            );
 
-	}else{
+            $CODE = $TRANSECTIONE['related_code'];
+            $id = $TRANSECTIONE['last_id'];
 
-			$CODE = $_POST['code'];
-			$id = $_POST['related_id'];
+            $query = DB::conn()->prepare("
+                UPDATE `account_transection`
+                SET
+                    `transection_type` = '".$transection_type."',
+                    `ledger_id` = '".$ledger_id."',
+                    `transection_head_id` = '".$transection_head_id."',
+                    `transection_to` = '".$transection_to."',
+                    `transection_to_id` = '".$transection_to_id."',
+                    `transection_by` = '".$transection_by."',
+                    `transection_by_id` = '".$transection_by_id."',
+                    `note` = '".$note."',
+                    `status` = 'Done',
+                    `transection_date` = '".date("Y-m-d")."',
+                    `out_amount` = '".$amount."',
+                    `data_inserted_from` = '".$data_inserted_from."',
+                    `date` = '".date("Y-m-d")."',
+                    `time` = '".date("h:i:s a")."',
+                    `poster` = '".$_SESSION['SECURITYZONE_SESS_MEMBER_ID']."',
+                    `brunch_id` = '".$_SESSION['SZ_USER_BRUNCH']."',
+                    `lastupdate` = '".$_SESSION['SECURITYZONE_SESS_MEMBER_ID']." Date: ".date("d-M-Y")." IP ".$_SERVER['REMOTE_ADDR']."'
+                WHERE `id` = '".$id."'
+            ");
 
+            $query->execute();
 
-			$query = DB::conn()->prepare("UPDATE `account_transection` 
+            echo 'Insert Success';
 
-		SET
-		`transection_type` = '".$transection_type."',
-        `ledger_id` = '".$ledger_id."',
-        `transection_head_id` = '".$transection_head_id."',
-        `transection_to` = '".$transection_to."',
-        `transection_to_id` = '".$transection_to_id."',
-		`transection_by` = '".$transection_by."',
-		`transection_by_id` = '".$transection_by_id."',
-        `note` = '".$note."',
-        `transection_date` =  '" . date("Y-m-d") . "',
-		`out_amount` = 	'".$amount."',
-		`date` = '" . date("Y-m-d") . "',
-		`time` =  '" . date("h:i:s a") . "',
-		`brunch_id` =   '" . $_SESSION['SZ_USER_BRUNCH'] . "',
-		`poster` =   '" . $_SESSION['SECURITYZONE_SESS_MEMBER_ID'] . "',
-		`lastupdate` =  '" . $_SESSION['SECURITYZONE_SESS_MEMBER_ID'] . ' Date: ' . date("d-M-Y") . ' IP ' . $_SERVER['REMOTE_ADDR'] . "'
+        } else {
 
+            $CODE = $_POST['code'] ?? '';
+            $id = $related_id;
 
-		WHERE `id` = '".$id."'");
+            $query = DB::conn()->prepare("
+                UPDATE `account_transection`
+                SET
+                    `transection_type` = '".$transection_type."',
+                    `ledger_id` = '".$ledger_id."',
+                    `transection_head_id` = '".$transection_head_id."',
+                    `transection_to` = '".$transection_to."',
+                    `transection_to_id` = '".$transection_to_id."',
+                    `transection_by` = '".$transection_by."',
+                    `transection_by_id` = '".$transection_by_id."',
+                    `note` = '".$note."',
+                    `transection_date` = '".date("Y-m-d")."',
+                    `out_amount` = '".$amount."',
+                    `date` = '".date("Y-m-d")."',
+                    `time` = '".date("h:i:s a")."',
+                    `brunch_id` = '".$_SESSION['SZ_USER_BRUNCH']."',
+                    `poster` = '".$_SESSION['SECURITYZONE_SESS_MEMBER_ID']."',
+                    `lastupdate` = '".$_SESSION['SECURITYZONE_SESS_MEMBER_ID']." Date: ".date("d-M-Y")." IP ".$_SERVER['REMOTE_ADDR']."'
+                WHERE `id` = '".$id."'
+            ");
 
-		$query->execute();
+            $query->execute();
 
-		if ($query) {
-			echo 'Update Success' ;
-		} 
-		else {
-			echo 'Update Failed';
-		}
+            echo 'Update Success';
+        }
 
+    } catch (Throwable $e) {
 
+        error_log('Expense Transaction Error: '.$e->getMessage());
 
-
-	}
-
-
-
-    }catch (Throwable $e){
         echo 'Server error: '.$e->getMessage();
     }
 
@@ -1735,221 +1772,351 @@ print $mess;
 
     }
  
-}else if($_POST['action'] == 'save_customer_transection' ){
-
-    try{
-
-	$transection_head_id= clean($_POST['transection_head_id']);
-$transection_by= clean($_POST['transection_by']);
-	$transection_by_id= clean($_POST['transection_by_id']);
-	$transection_to=  clean($_POST['transection_to']);
-	$transection_to_id= clean($_POST['transection_to_id']);
-	$note= clean($_POST['note']);
-	$ledger_id= clean($_POST['ledger_id']);
-
-    $in_amount = (!empty($_POST['receive'])  ) ? $_POST['receive'] : 0.00 ;
-	$out_amount = (!empty($_POST['discount'])  ) ? $_POST['discount'] : 0.00 ;
-
-      
-        if($_POST['related_id'] == 'new_id' ){
-            
-            if($in_amount > 0 ){
-                
-    $data_inserted_from =  'Receive From Customer';
-                	
-    $TRANSECTIONE = SETUP::SETUP_CODE_INSERT_DATA('account_transection');
-    $CODE = $TRANSECTIONE['related_code'];
-    $id = $TRANSECTIONE['last_id'];
-        
-        
-        	$query = DB::conn()->prepare("UPDATE `account_transection` 
-
-		SET
-		`transection_type` = 'INCOME',
-        `ledger_id` = '".$ledger_id."',
-        `transection_head_id` = '".$transection_head_id."',
-        `transection_to` = '".$transection_to."',
-        `transection_to_id` = '".$transection_to_id."',
-		`transection_by` = '".$transection_by."',
-		`transection_by_id` = '".$transection_by_id."',
-        `note` = '".$note."',
-		`status` = 'Done',
-        `transection_date` =  '" . date("Y-m-d") . "',
-		`in_amount` = 	'".$in_amount."',
-		`out_amount` = 	0.00,
-		`data_inserted_from` = 	'".$data_inserted_from."',
-		`date` = '" . date("Y-m-d") . "',
-		`time` =  '" . date("h:i:s a") . "',
-		`poster` =   '" . $_SESSION['SECURITYZONE_SESS_MEMBER_ID'] . "',
-		`brunch_id` =   '" . $_SESSION['SZ_USER_BRUNCH'] . "',
-		`lastupdate` =  '" . $_SESSION['SECURITYZONE_SESS_MEMBER_ID'] . ' Date: ' . date("d-M-Y") . ' IP ' . $_SERVER['REMOTE_ADDR'] . "'
-
-		WHERE `id` = '".$id."'");
-
-		$query->execute();
-        
-            }
 
 
-        if($out_amount > 0 ){
-                
-    $data_inserted_from =  'Customer Discount';
+}else if ($_POST['action'] == 'save_customer_transection') {
 
-    $TRANSECTIONE = SETUP::SETUP_CODE_INSERT_DATA('account_transection');
-    $CODE = $TRANSECTIONE['related_code'];
-    $id = $TRANSECTIONE['last_id'];
-        
-        
-        	$query = DB::conn()->prepare("UPDATE `account_transection` 
+    try {
 
-		SET
-		`transection_type` = 'EXPENSE',
-        `ledger_id` = '".$ledger_id."',
-        `transection_head_id` = '".$transection_head_id."',
-        `transection_to` = '".$transection_to."',
-        `transection_to_id` = '".$transection_to_id."',
-		`transection_by` = '".$transection_by."',
-		`transection_by_id` = '".$transection_by_id."',
-        `note` = '',
-		`status` = 'Done',
-        `transection_date` =  '" . date("Y-m-d") . "',
-		`in_amount` = 	0.00,
-		`out_amount` = '".$out_amount."',
-		`data_inserted_from` = 	'".$data_inserted_from."',
-		`date` = '" . date("Y-m-d") . "',
-		`time` =  '" . date("h:i:s a") . "',
-		`poster` =   '" . $_SESSION['SECURITYZONE_SESS_MEMBER_ID'] . "',
-		`brunch_id` =   '" . $_SESSION['SZ_USER_BRUNCH'] . "',
-		`lastupdate` =  '" . $_SESSION['SECURITYZONE_SESS_MEMBER_ID'] . ' Date: ' . date("d-M-Y") . ' IP ' . $_SERVER['REMOTE_ADDR'] . "'
+        // -----------------------------------------
+        // 1. Read and validate submitted values
+        // -----------------------------------------
 
-		WHERE `id` = '".$id."'");
+        $related_id = $_POST['related_id'] ?? '';
 
-		$query->execute();
-		
-		
-            }
+        $transection_head_id = clean($_POST['transection_head_id'] ?? '');
+        $transection_by = clean($_POST['transection_by'] ?? '');
+        $transection_to = clean($_POST['transection_to'] ?? '');
+        $transection_to_id = clean($_POST['transection_to_id'] ?? '');
+        $note = clean($_POST['note'] ?? '');
+        $ledger_id = clean($_POST['ledger_id'] ?? '');
 
-            
-        	echo 'Insert Success' ;    
-            
-            
-        }else{ // on update
-        
-        
+        // This Customer Receive form currently supports Cash only.
+        if ($transection_by !== 'Cash') {
+            throw new Exception('Unsupported payment method.');
         }
 
+        // Cash account ID convention used by this form.
+        $transection_by_id = '0';
 
+        if ($related_id === '') {
+            throw new Exception('Transaction reference is missing.');
+        }
 
-    }catch (Throwable $e){
+        if ($transection_head_id === '') {
+            throw new Exception('Transaction head is required.');
+        }
+
+        if ($transection_to_id === '') {
+            throw new Exception('Customer is required.');
+        }
+
+        // -----------------------------------------
+        // 2. Read amounts
+        // -----------------------------------------
+
+        $in_amount = !empty($_POST['receive'])
+            ? (float) $_POST['receive']
+            : 0.00;
+
+        $out_amount = !empty($_POST['discount'])
+            ? (float) $_POST['discount']
+            : 0.00;
+
+        if ($in_amount < 0 || $out_amount < 0) {
+            throw new Exception('Amounts cannot be negative.');
+        }
+
+        if ($in_amount <= 0 && $out_amount <= 0) {
+            throw new Exception('Please enter a receive amount or discount.');
+        }
+
+        // -----------------------------------------
+        // 3. Insert new Customer Receive transaction
+        // -----------------------------------------
+
+        if ($related_id === 'new_id') {
+
+            // -------------------------------------
+            // A. Customer Receive / INCOME
+            // -------------------------------------
+
+            if ($in_amount > 0) {
+
+                $data_inserted_from = 'Receive From Customer';
+
+                $TRANSECTIONE = SETUP::SETUP_CODE_INSERT_DATA(
+                    'account_transection'
+                );
+
+                $CODE = $TRANSECTIONE['related_code'];
+                $id = $TRANSECTIONE['last_id'];
+
+                $query = DB::conn()->prepare("
+                    UPDATE `account_transection`
+                    SET
+                        `transection_type` = 'INCOME',
+                        `ledger_id` = '".$ledger_id."',
+                        `transection_head_id` = '".$transection_head_id."',
+                        `transection_to` = '".$transection_to."',
+                        `transection_to_id` = '".$transection_to_id."',
+                        `transection_by` = '".$transection_by."',
+                        `transection_by_id` = '".$transection_by_id."',
+                        `note` = '".$note."',
+                        `status` = 'Done',
+                        `transection_date` = '".date("Y-m-d")."',
+                        `in_amount` = '".$in_amount."',
+                        `out_amount` = 0.00,
+                        `data_inserted_from` = '".$data_inserted_from."',
+                        `date` = '".date("Y-m-d")."',
+                        `time` = '".date("h:i:s a")."',
+                        `poster` = '".$_SESSION['SECURITYZONE_SESS_MEMBER_ID']."',
+                        `brunch_id` = '".$_SESSION['SZ_USER_BRUNCH']."',
+                        `lastupdate` = '".$_SESSION['SECURITYZONE_SESS_MEMBER_ID']." Date: ".date("d-M-Y")." IP ".$_SERVER['REMOTE_ADDR']."'
+                    WHERE `id` = '".$id."'
+                ");
+
+                $query->execute();
+            }
+
+            // -------------------------------------
+            // B. Customer Discount / EXPENSE
+            // -------------------------------------
+
+            if ($out_amount > 0) {
+
+                $data_inserted_from = 'Customer Discount';
+
+                $TRANSECTIONE = SETUP::SETUP_CODE_INSERT_DATA(
+                    'account_transection'
+                );
+
+                $CODE = $TRANSECTIONE['related_code'];
+                $id = $TRANSECTIONE['last_id'];
+
+                $query = DB::conn()->prepare("
+                    UPDATE `account_transection`
+                    SET
+                        `transection_type` = 'EXPENSE',
+                        `ledger_id` = '".$ledger_id."',
+                        `transection_head_id` = '".$transection_head_id."',
+                        `transection_to` = '".$transection_to."',
+                        `transection_to_id` = '".$transection_to_id."',
+                        `transection_by` = '".$transection_by."',
+                        `transection_by_id` = '".$transection_by_id."',
+                        `note` = '',
+                        `status` = 'Done',
+                        `transection_date` = '".date("Y-m-d")."',
+                        `in_amount` = 0.00,
+                        `out_amount` = '".$out_amount."',
+                        `data_inserted_from` = '".$data_inserted_from."',
+                        `date` = '".date("Y-m-d")."',
+                        `time` = '".date("h:i:s a")."',
+                        `poster` = '".$_SESSION['SECURITYZONE_SESS_MEMBER_ID']."',
+                        `brunch_id` = '".$_SESSION['SZ_USER_BRUNCH']."',
+                        `lastupdate` = '".$_SESSION['SECURITYZONE_SESS_MEMBER_ID']." Date: ".date("d-M-Y")." IP ".$_SERVER['REMOTE_ADDR']."'
+                    WHERE `id` = '".$id."'
+                ");
+
+                $query->execute();
+            }
+
+            echo 'Insert Success';
+
+        } else {
+
+            // Existing transaction update is not implemented yet.
+            throw new Exception(
+                'Updating existing Customer Receive transactions is not supported yet.'
+            );
+        }
+
+    } catch (Throwable $e) {
+
+        error_log(
+            'Customer Receive Error: '.$e->getMessage()
+        );
+
         echo 'Server error: '.$e->getMessage();
     }
 
 
-}else if($_POST['action'] == 'save_income_transection' ){
 
-    try{
+}else if ($_POST['action'] == 'save_income_transection') {
 
+    try {
 
-	$transection_type = clean($_POST['tr_type']);
-	$transection_head_id= clean($_POST['transection_head_id']);
-	$amount= clean($_POST['receive_now']);
-	$in_amount = ($transection_type == 'INCOME') ? $amount : 0 ;
-	$out_amount = ($transection_type == 'EXPENSE') ? $amount : 0 ;
+        // -----------------------------------------
+        // 1. Read submitted values safely
+        // -----------------------------------------
 
-	$data_inserted_from = ($transection_type == 'INCOME') ? 'Receive From Customer' : 'Customer Discount' ;
+        $related_id = $_POST['related_id'] ?? '';
 
-	$transection_by= clean($_POST['transection_by']);
-	$transection_by_id= clean($_POST['transection_by_id']);
-	$transection_to=  clean($_POST['transection_to']);
-	$transection_to_id= clean($_POST['transection_to_id']);
-	$note= clean($_POST['note']);
-	$ledger_id= clean($_POST['ledger_id']);
+        $transection_type = clean($_POST['tr_type'] ?? '');
+        $transection_head_id = clean($_POST['transection_head_id'] ?? '');
+        $amount = clean($_POST['receive_now'] ?? '0');
 
-    
-	if($_POST['related_id'] == 'new_id' ){
+        $transection_by = clean($_POST['transection_by'] ?? '');
+        $transection_by_id = clean($_POST['transection_by_id'] ?? '');
 
-		$TRANSECTIONE = SETUP::SETUP_CODE_INSERT_DATA('account_transection');
-		$CODE = $TRANSECTIONE['related_code'];
-		$id = $TRANSECTIONE['last_id'];
+        $transection_to = clean($_POST['transection_to'] ?? '');
+        $transection_to_id = clean($_POST['transection_to_id'] ?? '');
 
-		$query = DB::conn()->prepare("UPDATE `account_transection` 
+        $note = clean($_POST['note'] ?? '');
+        $ledger_id = clean($_POST['ledger_id'] ?? '');
 
-		SET
-		`transection_type` = '".$transection_type."',
-        `ledger_id` = '".$ledger_id."',
-        `transection_head_id` = '".$transection_head_id."',
-        `transection_to` = '".$transection_to."',
-        `transection_to_id` = '".$transection_to_id."',
-		`transection_by` = '".$transection_by."',
-		`transection_by_id` = '".$transection_by_id."',
-        `note` = '".$note."',
-		`status` = 'Done',
-        `transection_date` =  '" . date("Y-m-d") . "',
-		`in_amount` = 	'".$in_amount."',
-		`out_amount` = 	'".$out_amount."',
-		`data_inserted_from` = 	'".$data_inserted_from."',
-		`date` = '" . date("Y-m-d") . "',
-		`time` =  '" . date("h:i:s a") . "',
-		`poster` =   '" . $_SESSION['SECURITYZONE_SESS_MEMBER_ID'] . "',
-		`brunch_id` =   '" . $_SESSION['SZ_USER_BRUNCH'] . "',
-		`lastupdate` =  '" . $_SESSION['SECURITYZONE_SESS_MEMBER_ID'] . ' Date: ' . date("d-M-Y") . ' IP ' . $_SERVER['REMOTE_ADDR'] . "'
+        // -----------------------------------------
+        // 2. Validate transaction type
+        // -----------------------------------------
 
-		WHERE `id` = '".$TRANSECTIONE['last_id']."'");
+        if (!in_array(
+            $transection_type,
+            ['INCOME', 'EXPENSE'],
+            true
+        )) {
+            throw new Exception('Invalid transaction type.');
+        }
 
-		$query->execute();
+        $in_amount = ($transection_type == 'INCOME')
+            ? $amount
+            : 0;
 
+        $out_amount = ($transection_type == 'EXPENSE')
+            ? $amount
+            : 0;
 
-		if ($query) {
-			echo 'Insert Success' ;
-		} 
-		else {
-			echo 'Insert Failed';
-		}
+        $data_inserted_from = ($transection_type == 'INCOME')
+            ? 'Receive From Customer'
+            : 'Customer Discount';
 
-		
-	}else{
+        // -----------------------------------------
+        // 3. Validate payment method and account
+        // -----------------------------------------
 
-		$CODE = $_POST['code'];
-		$id = $_POST['related_id'];
+        if ($transection_by === 'Cash') {
 
-		$query = DB::conn()->prepare("UPDATE `account_transection` 
+            $transection_by_id = '0';
 
-	SET
-	`transection_type` = '".$transection_type."',
-	`data_inserted_from` = 	'".$data_inserted_from."',
-	`ledger_id` = '".$ledger_id."',
-	`transection_head_id` = '".$transection_head_id."',
-	`transection_to` = '".$transection_to."',
-	`transection_to_id` = '".$transection_to_id."',
-	`transection_by` = '".$transection_by."',
-	`transection_by_id` = '".$transection_by_id."',
-	`note` = '".$note."',
-	`transection_date` =  '" . date("Y-m-d") . "',
-	`in_amount` = 	'".$in_amount."',
-	`out_amount` = 	'".$out_amount."',
-	`date` = '" . date("Y-m-d") . "',
-	`time` =  '" . date("h:i:s a") . "',
-	`brunch_id` =   '" . $_SESSION['SZ_USER_BRUNCH'] . "',
-	`poster` =   '" . $_SESSION['SECURITYZONE_SESS_MEMBER_ID'] . "',
-	`lastupdate` =  '" . $_SESSION['SECURITYZONE_SESS_MEMBER_ID'] . ' Date: ' . date("d-M-Y") . ' IP ' . $_SERVER['REMOTE_ADDR'] . "'
+        } elseif (in_array(
+            $transection_by,
+            ['Bank', 'Mobile-Banking'],
+            true
+        )) {
 
+            if (
+                $transection_by_id === '' ||
+                !ctype_digit((string)$transection_by_id) ||
+                (int)$transection_by_id <= 0
+            ) {
+                throw new Exception('Please select a valid payment account.');
+            }
 
-	WHERE `id` = '".$id."'");
+        } else {
 
-	$query->execute();
+            throw new Exception('Invalid payment method.');
+        }
 
-	if ($query) {
-		echo 'Update Success' ;
-	} 
-	else {
-		echo 'Update Failed';
-	}
+        // -----------------------------------------
+        // 4. Validate required fields and amount
+        // -----------------------------------------
 
-	}
+        if ($related_id === '') {
+            throw new Exception('Transaction reference is missing.');
+        }
 
-    }catch (Throwable $e){
+        if ($transection_head_id === '') {
+            throw new Exception('Transaction head is required.');
+        }
+
+        if ($transection_to_id === '') {
+            throw new Exception('Transaction party is required.');
+        }
+
+        if (!is_numeric($amount) || (float)$amount <= 0) {
+            throw new Exception('Please enter a valid transaction amount.');
+        }
+
+        // -----------------------------------------
+        // 5. Insert new or update existing income
+        // -----------------------------------------
+
+        if ($related_id === 'new_id') {
+
+            $TRANSECTIONE = SETUP::SETUP_CODE_INSERT_DATA(
+                'account_transection'
+            );
+
+            $CODE = $TRANSECTIONE['related_code'];
+            $id = $TRANSECTIONE['last_id'];
+
+            $query = DB::conn()->prepare("
+                UPDATE `account_transection`
+                SET
+                    `transection_type` = '".$transection_type."',
+                    `ledger_id` = '".$ledger_id."',
+                    `transection_head_id` = '".$transection_head_id."',
+                    `transection_to` = '".$transection_to."',
+                    `transection_to_id` = '".$transection_to_id."',
+                    `transection_by` = '".$transection_by."',
+                    `transection_by_id` = '".$transection_by_id."',
+                    `note` = '".$note."',
+                    `status` = 'Done',
+                    `transection_date` = '".date("Y-m-d")."',
+                    `in_amount` = '".$in_amount."',
+                    `out_amount` = '".$out_amount."',
+                    `data_inserted_from` = '".$data_inserted_from."',
+                    `date` = '".date("Y-m-d")."',
+                    `time` = '".date("h:i:s a")."',
+                    `poster` = '".$_SESSION['SECURITYZONE_SESS_MEMBER_ID']."',
+                    `brunch_id` = '".$_SESSION['SZ_USER_BRUNCH']."',
+                    `lastupdate` = '".$_SESSION['SECURITYZONE_SESS_MEMBER_ID']." Date: ".date("d-M-Y")." IP ".$_SERVER['REMOTE_ADDR']."'
+                WHERE `id` = '".$id."'
+            ");
+
+            $query->execute();
+
+            echo 'Insert Success';
+
+        } else {
+
+            $CODE = $_POST['code'] ?? '';
+            $id = $related_id;
+
+            $query = DB::conn()->prepare("
+                UPDATE `account_transection`
+                SET
+                    `transection_type` = '".$transection_type."',
+                    `data_inserted_from` = '".$data_inserted_from."',
+                    `ledger_id` = '".$ledger_id."',
+                    `transection_head_id` = '".$transection_head_id."',
+                    `transection_to` = '".$transection_to."',
+                    `transection_to_id` = '".$transection_to_id."',
+                    `transection_by` = '".$transection_by."',
+                    `transection_by_id` = '".$transection_by_id."',
+                    `note` = '".$note."',
+                    `transection_date` = '".date("Y-m-d")."',
+                    `in_amount` = '".$in_amount."',
+                    `out_amount` = '".$out_amount."',
+                    `date` = '".date("Y-m-d")."',
+                    `time` = '".date("h:i:s a")."',
+                    `brunch_id` = '".$_SESSION['SZ_USER_BRUNCH']."',
+                    `poster` = '".$_SESSION['SECURITYZONE_SESS_MEMBER_ID']."',
+                    `lastupdate` = '".$_SESSION['SECURITYZONE_SESS_MEMBER_ID']." Date: ".date("d-M-Y")." IP ".$_SERVER['REMOTE_ADDR']."'
+                WHERE `id` = '".$id."'
+            ");
+
+            $query->execute();
+
+            echo 'Update Success';
+        }
+
+    } catch (Throwable $e) {
+
+        error_log('Income Transaction Error: '.$e->getMessage());
+
         echo 'Server error: '.$e->getMessage();
     }
+
 
 
 }else if ($_POST['action'] == 'save_employee_data'){
