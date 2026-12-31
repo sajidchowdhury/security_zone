@@ -3809,8 +3809,14 @@ static function SETUP_PREFIX($table_name)
     $lc_fetch->execute();
     $fetch_list = $lc_fetch->fetch(PDO::FETCH_ASSOC);
 
+    // Missing invoice_prefix rows must not crash the page; fall back to an empty prefix.
+    $prefix = '';
+    if (is_array($fetch_list) && isset($fetch_list['prefix']) && $fetch_list['prefix'] !== null && $fetch_list['prefix'] !== '') {
+        $prefix = $fetch_list['prefix'];
+    }
+
     return array(
-        'prefix' => $fetch_list['prefix']
+        'prefix' => $prefix
 
     );
 

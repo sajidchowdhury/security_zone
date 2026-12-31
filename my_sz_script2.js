@@ -1517,8 +1517,10 @@ $('#final_local_purches').on('click', function() {
              alert(dataResult.mess);
              $("#final_local_purches").removeAttr("disabled");
              $("#add_local_purches").removeAttr("disabled");
-            window.open("purchase_invoice_copy.php?id=" +dataResult.last_id );
-            window.location.replace("sales/Local-Purchase/New");
+            if(dataResult.mess == 'Insert Success'){
+                window.open("purchase_invoice_copy.php?id=" +dataResult.last_id );
+                window.location.replace("sales/Local-Purchase/New");
+            }
 
 
           }
