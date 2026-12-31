@@ -1,6 +1,10 @@
-<?php 
+<?php
 
-$xml_product_list = simplexml_load_file("xml_productList.xml");
+// Product list is read live from the database (the old xml_productList.xml cache
+// went stale/missing and silently emptied the dropdown).
+$product_list_qry = DB::conn()->prepare("SELECT `id`, `product_name`, `category_name`, `model` FROM `setup_product` ORDER BY `id` ASC");
+$product_list_qry->execute();
+$product_list = $product_list_qry->fetchAll(PDO::FETCH_ASSOC);
 
 
 if($_GET['related_id'] == 'New'){
@@ -8,7 +12,7 @@ if($_GET['related_id'] == 'New'){
     $related_id = 'new_id';
     $supplier_id = '';
     $supplier_bill_no = '';
-   
+
     $button_text = 'Add++';
     $invoice_no = '';
     $invoice_date = date('d-m-Y');
@@ -16,11 +20,11 @@ if($_GET['related_id'] == 'New'){
     $code = '';
     $transport_cost =0.00;
     $total_vat_cost = 0.00;
-    $invoice_price = 0 ; 
-    $pay_now = 0.00 ; 
+    $invoice_price = 0 ;
+    $pay_now = 0.00 ;
 
 }else{
- 
+
     $info = SETUP::LOCAL_PURCHES($_GET['related_id']);
     $invoice_details = FIND::TOTAL_PURCHASE_INVOICE_PRICE($_GET['related_id']);
 
@@ -40,9 +44,9 @@ if($_GET['related_id'] == 'New'){
 
 if(!empty($info['transection_id'])){
 $tr_info = SETUP::ACCOUNT_TRANSECTION($info['transection_id']);
-$pay_now = $tr_info['in_amount'] ; 
+$pay_now = $tr_info['in_amount'] ;
 }else{
-$pay_now = 0.00 ; 
+$pay_now = 0.00 ;
 }
 
 
@@ -74,30 +78,30 @@ $pay_now = 0.00 ;
 
 
 <ul class="breadcrumb">
-    <li><a href="#">Inventory Management </a></li>           
-    <li><a href="#">Add Stock </a></li>                             
+    <li><a href="#">Inventory Management </a></li>
+    <li><a href="#">Add Stock </a></li>
     <li class="active"><?php print $_GET['page_identity'];?></li>
 </ul>
-           
 
-                <!-- END PAGE TITLE -->                
-                
+
+                <!-- END PAGE TITLE -->
+
                 <!-- PAGE CONTENT WRAPPER -->
                 <div class="page-content-wrap">
-                    
+
                     <div class="row">
                         <div class="col-md-8">
-                            
+
                             <!-- START DEFAULT DATATABLE -->
                             <div class="panel panel-default">
-                       
+
                                 <div class="panel-body">
                             <table class="table table-hover table-condensed table-striped table-bordered">
                             <input type="hidden" id="related_id" value="<?php print $related_id;?>">
                             <input type="hidden" id="code" value="<?php print $code;?>">
                             <input type="hidden" id="related_product_id" value="new_id">
 
-                            
+
 
                             <tr>
 
@@ -105,8 +109,8 @@ $pay_now = 0.00 ;
    <td colspan="2">
    <select id="product_id" name="product_id" onchange="getLastPurchaseData(this.value)"  class="form-control select" data-live-search="true">
 <option value="">Select One</option>
-<?php 
-    foreach ( $xml_product_list->ROW as  $value ) { ?>
+<?php
+    foreach ( $product_list as  $value ) { ?>
     <option  value="<?php print $value['id'];?>">
     <?php print '['.$value['product_name'].'] ['.$value['category_name'].'] ['.$value['model'].']';?></option>
 <?php } ?>
@@ -120,7 +124,7 @@ $pay_now = 0.00 ;
 
   <tr>
 
-  
+
 <td class="form-group required control-label">Quantity</td>
 <td colspan="2">
 <input type="number"   name="quantity" id="quantity" value="1" class="form-control">
@@ -133,7 +137,7 @@ $pay_now = 0.00 ;
 
 <tr>
 
-  
+
 <td class="form-group required control-label">Purchase Price</td>
 <td colspan="2">
 <input type="number"  name="purches_price" id="purches_price" value="0.00" class="form-control">
@@ -146,7 +150,7 @@ $pay_now = 0.00 ;
 
 <tr>
 
-  
+
 <td class="form-group required control-label">Sales Price</td>
 <td colspan="2">
 <input type="number"  name="sales_price" id="sales_price" value="0.00" class="form-control">
@@ -157,7 +161,7 @@ $pay_now = 0.00 ;
 
 <tr>
 
-  
+
 <td class="form-group required control-label">Warranty</td>
 <td colspan="2">
 <select id="warranty" name="warranty"   class="form-control select" >
@@ -169,13 +173,13 @@ $pay_now = 0.00 ;
 <option value="3_Year">3_Year</option>
 <option value="4_Year">4_Year</option>
 
-</select> 
+</select>
  </td>
 
 </tr>
 <tr>
 
-  
+
 <td class="form-group required control-label">Serial No</td>
 <td colspan="2">
 <div class="input-group">
@@ -187,9 +191,9 @@ $pay_now = 0.00 ;
 </tr>
 
 <tr>
-   
+
     <td  colspan="3">
-    
+
     <b id="mess_box"></b> <input type="button" id="add_local_purches" value="Add Cart" class="btn btn-info pull-right">
     </td>
   </tr>
@@ -205,30 +209,30 @@ $pay_now = 0.00 ;
                                 </div>
                             </div>
                             <!-- END DEFAULT DATATABLE -->
-                            
+
                             <div class="panel panel-default">
-                              
+
                                 <div class="panel-body faq" id="refresh_cart">
-                                    
+
                                 <?php include('cart_local_purches.php');?>
                                 </div>
                             </div>
-                            
-                        </div>                        
+
+                        </div>
                         <div class="col-md-4">
-                            
+
                             <div class="panel panel-primary">
                                 <div class="panel-body">
-                                   
+
                                     <div class="push-up-10">
                                         <table class="table table-hover table-condensed">
-                                 
+
                                         <tr>
                                             <th>Select Supplier</th>
                                             <td>
                                             <select id="supplier_id" onchange="fatch_supplier_due(this.value);"  name="supplier_id"  class="form-control select" data-live-search="true">
 <option value="">Select One</option>
-<?php 
+<?php
 $qry = DB::conn()->prepare("SELECT * FROM `setup_supplier`  ");
 $qry->execute();
 $fetch_list = $qry->fetchAll(PDO::FETCH_ASSOC);
@@ -255,7 +259,7 @@ value="<?php print $fetch['id'];?>"><?php print $fetch['mobile'] . '-' . $fetch[
                             <input type="text" name="invoice_date" id="invoice_date" value="<?php print $invoice_date;?>" class="datepicker form-control">
 
                         <?php }?>
-                    
+
                     </td>
                 </tr>
 
@@ -264,14 +268,14 @@ value="<?php print $fetch['id'];?>"><?php print $fetch['mobile'] . '-' . $fetch[
                     <th>Supplier Bill No</th>
                     <td><input type="text" name="supplier_bill_no" id="supplier_bill_no" value="<?php print $supplier_bill_no;?>" class="form-control"></td>
                 </tr>
-                                    
+
 
 
                     <tr>
                         <th>Sub Total</th>
                         <td><input type="number" READONLY  name="sub_total" id="sub_total" value="<?php print $cart_sub_total ;?>" class="form-control text-info"></td>
                     </tr>
-                
+
                     <tr>
                         <th>Transport  Cost</th>
                         <td><input type="number"    onkeyup="purchase_calculation()"  name="total_transport_cost"  id="total_transport_cost" value="<?php print $transport_cost;?>" class="form-control"></td>
@@ -285,14 +289,14 @@ value="<?php print $fetch['id'];?>"><?php print $fetch['mobile'] . '-' . $fetch[
                                             <th> Invoice Price </th>
                                             <td><input type="number" READONLY  name="invoice_total" id="invoice_total" value="<?php print $invoice_price;?>" class="form-control text-info"></td>
                                         </tr>
-                                      
+
 
                                         <tr>
                                             <th> Previous Due </th>
                                             <td><input type="number" READONLY  name="amount_due" id="amount_due" value="0.00" class="form-control text-info"></td>
                                         </tr>
-                    
-                                      
+
+
                                         <tr>
                                             <th> Gross Total </th>
                                             <td><input type="number" READONLY   name="gross_total" id="gross_total" value="0.00" class="form-control text-info"></td>
@@ -303,7 +307,7 @@ value="<?php print $fetch['id'];?>"><?php print $fetch['mobile'] . '-' . $fetch[
                                             <th>Pay Now</th>
                                             <td><input type="number"  onkeyup="purchase_calculation()" name="pay_supplier_now"  id="pay_supplier_now" value="<?php print $pay_now ;?>" class="form-control text-info"></td>
                                         </tr>
-                                     
+
                                         <tr>
                                         <td  colspan="2"> </td>
 
@@ -314,14 +318,14 @@ value="<?php print $fetch['id'];?>"><?php print $fetch['mobile'] . '-' . $fetch[
                                             </tr>
                                     </table>
 
-                                        </div>                                       
-                                    </div>                                    
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                            
-                        
+
+
                         </div>
                     </div>
-                                                            
+
                 </div>
-                <!-- END PAGE CONTENT WRAPPER -->     
+                <!-- END PAGE CONTENT WRAPPER -->

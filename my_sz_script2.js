@@ -1,5 +1,15 @@
 var title_tag = $('#title_tag_text').val();
-$('.title_name').html(title_tag); 	
+$('.title_name').html(title_tag);
+
+// Surface failed AJAX requests instead of failing silently.
+// Without this, a server error (HTTP 500) on save_supplier / save_product etc.
+// leaves the user with no feedback and the item never reaches the database.
+$(document).ajaxError(function(event, jqXHR) {
+    $("input[type='button'], button").removeAttr("disabled");
+    var msg = 'Request failed';
+    if (jqXHR && jqXHR.status) { msg += ' (HTTP ' + jqXHR.status + ')'; }
+    alert(msg + '. Please try again. If the problem continues, contact support.');
+});
 
 function getNum(val) {
     var given_number = parseFloat(val).toFixed(2);
@@ -8,9 +18,9 @@ function getNum(val) {
   }
   return given_number;
   }
-  
+
 function generateSerial(){
-    var timestamp = new Date().getUTCMilliseconds() 
+    var timestamp = new Date().getUTCMilliseconds()
     var timestamp2 = timestamp*10000;
     $('#serial_no').val(timestamp + timestamp2);
 }
@@ -48,7 +58,7 @@ function STOCK_DATA(){
 
     action = 'Stock Report';
 
-  
+
   if(report_type == 'FG-Category'){
     var FILED = $('#category_id').val();
 
@@ -70,7 +80,7 @@ function STOCK_DATA(){
   $("#laoding").show();
 
   jQuery.ajax({
-    
+
     url: 'generate_report.php',
     data: {
       report_type: report_type,
@@ -78,14 +88,14 @@ function STOCK_DATA(){
       action: action,
     },
     type: "GET",
-    
-    success:function(result){  
+
+    success:function(result){
              document.getElementById("laod_stock_report").innerHTML = result;
 
       $("#laoding").hide();
       $('#MSalary').DataTable();
 
-  
+
     }
 
   });
@@ -105,18 +115,18 @@ function SearchLedgerData(){
 
     var ac_head_id = $('#ac_head_id').val();
     if(ac_head_id == '' ){
-      
+
       EXTRAFILED  = 'ladger_id';
       generateReport('Account-Summary',EXTRAFILED);
 
     }else{
- 
-  document.getElementById("search_data").disabled = true;   
-  var ladger_id = $('#ladger_id').val();         
+
+  document.getElementById("search_data").disabled = true;
+  var ladger_id = $('#ladger_id').val();
   var date_from = $('#date_from').val();
   var date_to = $('#date_to').val();
   var spinner = "<div class='col-md-4'></div><div class='col-md-4'><img src='report.gif'  style='height:350px;' alt='loading...' /></div><div class='col-md-4'></div>";
-  $('#laod_report').html(spinner); 	
+  $('#laod_report').html(spinner);
   $.ajax({
     url: "generate_report.php",
     type: "GET",
@@ -131,7 +141,7 @@ function SearchLedgerData(){
     cache: false,
     success: function(html){
      document.getElementById("laod_report").innerHTML = html;
-     document.getElementById("search_data").disabled = false;            
+     document.getElementById("search_data").disabled = false;
   }
   });
 
@@ -139,23 +149,23 @@ function SearchLedgerData(){
 
 
     }
-  
+
   }
 
 }
 
 
 function ledgerStatemntReport(Type){
-  
+
   if(Type == 'Account-Summary' ){
-    
-    $('#level-name2' ).html(''); 	
-    $('#level-data2'  ).html(''); 	
-    $('#level-name' ).html(''); 	
-    $('#level-data'  ).html(''); 	
+
+    $('#level-name2' ).html('');
+    $('#level-data2'  ).html('');
+    $('#level-name' ).html('');
+    $('#level-data'  ).html('');
 
   }else{
-    
+
     Change_Type('report_type','level-name','level-data');
 
   }
@@ -175,8 +185,8 @@ function getLedgerWiseAc(value){
     dataType: 'json',
     success: function(dataResult){
 
-      $('#level-name2' ).html(dataResult.level); 	
-      $('#level-data2'  ).html(dataResult.value); 	
+      $('#level-name2' ).html(dataResult.level);
+      $('#level-data2'  ).html(dataResult.value);
       $('select').selectpicker();
 
     }
@@ -215,12 +225,12 @@ function purchase_return_report(Details){
 
   if(report_wise_code == undefined){
   alert('Please select report type');
-  return false ; 
+  return false ;
   }
 
     if(related_id == ''){
   alert('Please select supplier');
-  return false ; 
+  return false ;
   }
 
 
@@ -242,14 +252,14 @@ reportType = 'Purchase Return Report With Details';
 
 function generateReport(REPORTNAME,EXTRAFILED){
 
-  document.getElementById("search_data").disabled = true;            
+  document.getElementById("search_data").disabled = true;
   var date_from = $('#date_from').val();
   var date_to = $('#date_to').val();
   var report_type = $('#report_type').val();
   var EXTRAFILED = $('#'+ EXTRAFILED).val();
 
   var spinner = "<div class='col-md-4'></div><div class='col-md-4'><img src='report.gif'  style='height:350px;' alt='loading...' /></div><div class='col-md-4'></div>";
-  $('#laod_report').html(spinner); 	
+  $('#laod_report').html(spinner);
   $.ajax({
     url: "generate_report.php",
     type: "GET",
@@ -263,11 +273,11 @@ function generateReport(REPORTNAME,EXTRAFILED){
     cache: false,
     success: function(html){
      document.getElementById("laod_report").innerHTML = html;
-     document.getElementById("search_data").disabled = false;     
+     document.getElementById("search_data").disabled = false;
      $('select').selectpicker();
      $('#MSalary').DataTable();
 
-       
+
   }
   });
 
@@ -291,8 +301,8 @@ function Change_Type(TYPE,LEVELDIV,VALUEDIV){
     dataType: 'json',
     success: function(dataResult){
 
-      $('#' + LEVELDIV ).html(dataResult.level); 	
-      $('#' + VALUEDIV ).html(dataResult.value); 	
+      $('#' + LEVELDIV ).html(dataResult.level);
+      $('#' + VALUEDIV ).html(dataResult.value);
       $('select').selectpicker();
 
     }
@@ -306,10 +316,10 @@ function update_return_fg_local_purches(){
     var supplier_id = $('#supplier_id').val();
 
     var id = $('#id').val();
-  
+
     var return_now = $("[name^='return_now']").map(function() { return $(this).val() }).get();
     var product_id = $("[name^='product_id']").map(function() { return $(this).val() }).get();
-    
+
     var serial_no = $("[name^='serial_no']").map(function() { return $(this).val() }).get();
     var purches_price = $("[name^='purches_price']").map(function() { return $(this).val() }).get();
 
@@ -319,7 +329,7 @@ function update_return_fg_local_purches(){
     return false;
     }
     for (var no = 1; no <= total_item; no++) {
-     
+
 
 
       if ($.trim($('#return_now' + no).val()).length == 0) {
@@ -327,18 +337,18 @@ function update_return_fg_local_purches(){
         $('#return_now' + no).focus();
         return false;
       }
-  
+
       if(  Number($.trim($('#return_now' + no).val()))  >  Number($.trim($('#actual_quantity' + no).val()))  ) {
         alert("Return Qty can not more then Ordr Qty");
         $('#return_now' + no).focus();
         return false;
     }
-  
-  
+
+
   }
-  
-  $('#action_bar').html('Working on it..... '); 	
-  
+
+  $('#action_bar').html('Working on it..... ');
+
   $.ajax({
     url: "form_action.php",
     type: "POST",
@@ -351,19 +361,19 @@ function update_return_fg_local_purches(){
       id: id,
       serial_no: serial_no,
       purches_price:purches_price
-  
+
     },
     cache: false,
     success: function(dataResult){
-  
-    alert(dataResult);     
+
+    alert(dataResult);
     location.reload();
-    
+
     }
   });
-  
+
   }
-  
+
 
 
   function savesupplierReturnSameProduct(){
@@ -386,21 +396,21 @@ function update_return_fg_local_purches(){
         stage: stage,
         receive_type: receive_type,
         serial_no_new: serial_no_new
-  
-       
+
+
        },
       success:function(html) {
-  
+
   alert(html);
   find_warranty_details('Warranty Check');
-  
+
   }
-    
+
     });
-  
-  
+
+
   }
-  
+
 
 function savesupplierReturnNewProduct(){
 
@@ -412,17 +422,17 @@ function savesupplierReturnNewProduct(){
     var serial_no_new = $('#serial_no_new').val();
 
     var receive_type = $('#receive_type2').val();
-    
-  
+
+
     if (serial_no_new == '') {
       alert("Serial no cant empty");
       $('#serial_no_new').focus();
       return false;
   }
-  
-  
-  
-  
+
+
+
+
     $.ajax({
       type: "POST",
       url: 'function_tem.php',
@@ -434,19 +444,19 @@ function savesupplierReturnNewProduct(){
         stage: stage,
         receive_type: receive_type,
         serial_no_new: serial_no_new
-  
-       
+
+
        },
       success:function(html) {
-  
+
   alert(html);
   find_warranty_details('Warranty Check');
 
   }
-    
+
     });
-  
-  
+
+
 
 
 }
@@ -459,8 +469,8 @@ function savesupplierReturnNewProduct(){
     var stage  = $('#stage_name').val();
     var receive_type = '';
     var serial_no_new = '';
-  
-    
+
+
   var serial_no = $('#serial_no').val();
     $.ajax({
       type: "POST",
@@ -473,24 +483,24 @@ function savesupplierReturnNewProduct(){
         stage: stage,
         receive_type: receive_type,
         serial_no_new: serial_no_new
-  
-       
+
+
        },
       success:function(html) {
-  
+
   alert(html);
   find_warranty_details('Warranty Check');
-  
+
   }
-    
+
     });
-  
-  
-  
+
+
+
   }
 
 
-     
+
 
   function getWarentyDetails(serial_no){
 
@@ -504,10 +514,10 @@ function savesupplierReturnNewProduct(){
   function find_warranty_details(){
 
     var serial_no = $('#serial_no').val();
-    
+
     if(serial_no === '' ){ document.getElementById('invoice_load').innerHTML = ''; alert('Plsease write serial no'); return false;   }
-    
-  
+
+
     $.ajax({
       url: "function_tem.php",
       type: "POST",
@@ -519,21 +529,21 @@ function savesupplierReturnNewProduct(){
       dataType: 'json',
       success: function(dataResult){
         document.getElementById('invoice_load').innerHTML = dataResult.content;
-        
+
       }
-  
+
     });
-  
-  
+
+
   }
 
 
 function find_purchase_invoice_by_no(){
 
     var INVOICENO = $('#invoice_no').val();
-  
+
     if(INVOICENO === '' ){ alert('Plsease write invoice no'); return false; }
-    
+
     $.ajax({
       url: "function_tem.php",
       type: "POST",
@@ -545,12 +555,12 @@ function find_purchase_invoice_by_no(){
       dataType: 'json',
       success: function(dataResult){
         document.getElementById('invoice_load').innerHTML = dataResult.content;
-        
+
       }
-  
+
     });
-  
-  
+
+
   }
 
   function modal_wihout_refresh(page_name,get_related_id,section) {
@@ -563,12 +573,12 @@ function find_purchase_invoice_by_no(){
     document.getElementById('#exampleModalCenter')
     $('#exampleModalCenter .modal-title').html(section)
 
-    var modal = $(this);        
+    var modal = $(this);
 
        $.ajax({
     type: "GET",
     url: page_name+".php",
-    
+
     data: {
       related_id: related_id,
       section: section
@@ -602,15 +612,15 @@ if(x){
    },
    cache: false,
    success: function(dataResult){
-  
+
      if(PAGE_REFRESH == 'Yes'){
        window.location.replace(REFRESH);
      }else if(PAGE_REFRESH == 'No'){
-       $("#refresh_cart").load(REFRESH+'.php?related_id=New');            
+       $("#refresh_cart").load(REFRESH+'.php?related_id=New');
      }else{
-       PAGE_REFRESH ;  
+       PAGE_REFRESH ;
      }
-  
+
 
      document.getElementById('mess_box').innerHTML = '<strong style="color:red"> ' + dataResult + '</strong>';
 
@@ -619,7 +629,7 @@ if(x){
  }, 2000);
 
 
- 
+
    }
 
  });
@@ -639,12 +649,12 @@ function addNewCustomerField(){
 
            if(add_new_customer == '+'){
 
-            document.getElementById("customer_id").disabled = true;  
+            document.getElementById("customer_id").disabled = true;
             document.getElementById('customerdiv').innerHTML   = '<input type="button" id="add_new_customer" onclick="addNewCustomerField();" class="btn btn-info" value="-">';
             document.getElementById('c1').style.display   = 'contents';
 
            }else{
-            document.getElementById("customer_id").disabled = false;  
+            document.getElementById("customer_id").disabled = false;
             document.getElementById('customerdiv').innerHTML   = '<input type="button" id="add_new_customer" onclick="addNewCustomerField();" class="btn btn-danger" value="+">';
             document.getElementById('c1').style.display   = 'none';
 
@@ -661,7 +671,7 @@ function searchData(value){
         document.getElementById('search-listing').innerHTML = '';
     }else{
         $.ajax({
-            url: "function_tem.php", 
+            url: "function_tem.php",
             type: "POST",
             data: {
                 value: value,
@@ -669,13 +679,13 @@ function searchData(value){
             },
             cache: false,
             success: function(dataResult){
-            
+
                 document.getElementById('search-listing').innerHTML = dataResult
-        
+
             }
             });
     }
-   
+
 
 
 
@@ -696,9 +706,9 @@ $('body').on('keydown', '#search_serial_no', function(e) {
 
 function LedgerWiseData(type,ledger_id){
 
-      
+
   $.ajax({
-    url: "function_tem.php", 
+    url: "function_tem.php",
     type: "POST",
     data: {
         ledger_id: ledger_id,
@@ -707,7 +717,7 @@ function LedgerWiseData(type,ledger_id){
     },
     cache: false,
     success: function(dataResult){
-    
+
         document.getElementById('load_subhead').innerHTML = dataResult
         $('select').selectpicker();
 
@@ -723,13 +733,13 @@ function LedgerWiseData(type,ledger_id){
 function newLadgerHead(TYPE){
 
 if(TYPE == 'YES' ){
-    document.getElementById("parent_id").disabled = true;  
+    document.getElementById("parent_id").disabled = true;
     document.getElementById('new_ladger_div').style.display = 'block';
     document.getElementById('section_head').style.display = 'none';
     document.getElementById('cHbutton').innerHTML = '<a onclick="newLadgerHead(\'NO\');" target="_blink" class="btn btn-danger" > <span class="fa fa-minus"> </span></a>';
 
 }else{
-    document.getElementById("parent_id").disabled = false; 
+    document.getElementById("parent_id").disabled = false;
     document.getElementById('new_ladger_div').style.display = 'none';
     document.getElementById('section_head').style.display = 'block';
     document.getElementById('cHbutton').innerHTML = '<a onclick="newLadgerHead(\'YES\');" target="_blink" class="btn btn-danger" > <span class="fa fa-plus-circle"> </span></a>';
@@ -770,10 +780,10 @@ $('#create_ac_head').on('click', function() {
 
     }
 
-    
-  
+
+
   $.ajax({
-  url: "form_action.php", 
+  url: "form_action.php",
   type: "POST",
   data: {
         related_id: related_id,
@@ -787,18 +797,18 @@ $('#create_ac_head').on('click', function() {
   },
   cache: false,
   success: function(dataResult){
-  
+
   alert(dataResult);
   location.reload();
-  
-  
+
+
   }
   });
-  
+
     });
-  
+
     function expense_transection(){
-  
+
         var related_id = $('#related_id').val();
         var transection_to = $('#transection_to').val();
         var ledger_id = $('#ledger_id').val();
@@ -810,19 +820,19 @@ $('#create_ac_head').on('click', function() {
         var note = $('#note').val();
         var code = $('#code').val();
         var data_inserted_from = $('#data_inserted_from').val();
-      
-       
-      
+
+
+
         if (transection_to ==  '') {alert("Select Transection To"); $('#transection_to').focus(); return false; }
         if (transection_to_id ==  '') {alert("Select Transection To"); $('#transection_to_id').focus(); return false; }
         if (transection_head_id ==  '') {alert("Select Head"); $('#transection_head_id').focus(); return false; }
         if (transection_by ==  '') {alert("Select Transection BY"); $('#transection_by').focus(); return false; }
-      
+
         if (amount ==  '') {alert("Amount is empty"); $('#amount').focus(); return false; }
         if (amount < 0) {alert("Amount can not nagative"); $('#amount').focus(); return false; }
-      
+
         $.ajax({
-          url: "form_action.php", 
+          url: "form_action.php",
           type: "POST",
           data: {
                 related_id: related_id,
@@ -840,18 +850,18 @@ $('#create_ac_head').on('click', function() {
           },
           cache: false,
           success: function(dataResult){
-          
+
           alert(dataResult);
           location.reload();
-          
-          
+
+
           }
           });
-      
-      
+
+
       }
-      
-  
+
+
 function transection_by_details(TYPE){
 
 
@@ -860,9 +870,9 @@ function transection_by_details(TYPE){
     if(TYPE == ''){
       document.getElementById('transection_by_data').innerHTML = '';
     }else{
-  
+
       $.ajax({
-        url: "function_tem.php", 
+        url: "function_tem.php",
         type: "POST",
         data: {
                 TYPE: TYPE,
@@ -873,14 +883,14 @@ function transection_by_details(TYPE){
         cache: false,
         dataType: 'json',
         success: function(dataResult){
-    
+
           document.getElementById('transection_by_data').innerHTML = dataResult.content;
 
           $('select').selectpicker();
         }
       });
     }
-  
+
   }
 
 
@@ -901,10 +911,10 @@ $('#create_bank').on('click', function() {
       if (account_number ==  '') {alert("A/c Number Empty"); $('#account_number').focus(); return false; }
 
       if (account_name ==  '') {alert("A/C Name empty"); $('#account_name').focus(); return false; }
-    
+
 
 $.ajax({
-url: "form_action.php", 
+url: "form_action.php",
 type: "POST",
 data: {
         related_id: related_id,
@@ -932,7 +942,7 @@ location.reload();
     });
 
 
-    
+
   $('#create_mobile_bank').on('click', function() {
 
     var related_id = $('#related_id').val();
@@ -947,7 +957,7 @@ location.reload();
 
 
 $.ajax({
-url: "form_action.php", 
+url: "form_action.php",
 type: "POST",
 data: {
         related_id: related_id,
@@ -995,7 +1005,7 @@ function add_cart_sale(){
     var warrenty = $('#warrenty').val();
     var product_id = $('#product_id').val();
 
-    
+
     if(search_serial_no == '' ){ alert('serial no cant empty'); return false;  }
     if(quantity == 0.00  ){alert('quantity cant zero'); return false; }
     if(sales_price == 0.00  ){alert('sales price cant zero'); return false; }
@@ -1018,7 +1028,7 @@ function add_cart_sale(){
         cache: false,
         success: function(dataResult){
 
-          
+
             $("#refresh_cart").load('cart_sales_entry.php?related_id=' + related_id);
           document.getElementById('mess_box').innerHTML = '<strong style="color:green"> ' + dataResult + '</strong>';
 
@@ -1026,7 +1036,7 @@ function add_cart_sale(){
             document.getElementById('mess_box').innerHTML = '';
          }, 1000);
 
-         
+
          setTimeout(function (){
             var cart_sub_total = $('#cart_sub_total').val();
             $('#sub_total').val(cart_sub_total);
@@ -1036,7 +1046,7 @@ function add_cart_sale(){
             calculation_of_three_number('sub_total','total_transport_cost','total_vat_cost','invoice_total');
             calculation_of_two_number('DIFFREANCE','invoice_total','discount','invoice_payable');
             calculation_of_two_number('SUMATION','invoice_payable','amount_due','Total_due');
-          }, 1000); 
+          }, 1000);
 
            $('#related_sales_item_id').val('New');
            $('#stock_in_pcs').val(0.00);
@@ -1077,9 +1087,9 @@ function getserialDetails(FIELD){
             $('#each_item_total').val(json.sales_price*1);
             $('#stock_in_pcs').val(json.stock);
             $('#product_id').val(json.product_id);
-            $("#warrenty").val(json.warranty).change(); 
+            $("#warrenty").val(json.warranty).change();
           }
-           
+
 
         },
         error: function(xhr, ajaxOptions, thrownError) {
@@ -1105,7 +1115,7 @@ function showPurchasePrice(){
       }else{
         document.getElementById('show_purchase_price').value = '********';
       }
-    
+
   }
 
 
@@ -1117,12 +1127,12 @@ $('#modal_large').on('show.bs.modal', function(event) {
     var page_name = button.data('whatever2') // Extract info from data-* attributes
     var related_id = button.data('whatever3') // Extract info from data-* attributes
     $('#modal_large .modal-title').html(section)
-  
+
     var modal = $(this);
     $.ajax({
         type: "GET",
         url: page_name+".php",
-        
+
         data: {
           related_id: related_id,
           section: section
@@ -1136,7 +1146,7 @@ $('#modal_large').on('show.bs.modal', function(event) {
         error: function(err) {
             console.log(err);
         }
-  
+
     });
   });
 
@@ -1176,18 +1186,18 @@ function DatewiseDashbord(LIMIT){
     });
 
 
-    
+
     var nvd3Charts = function() {
-	
+
       var myColors = ["#33414E","#8DCA35","#00BFDD","#FF702A","#DA3610",
                       "#80CDC2","#A6D969","#D9EF8B","#FFFF99","#F7EC37","#F46D43",
                       "#E08215","#D73026","#A12235","#8C510A","#14514B","#4D9220",
-                      "#542688", "#4575B4", "#74ACD1", "#B8E1DE", "#FEE0B6","#FDB863",                                                
+                      "#542688", "#4575B4", "#74ACD1", "#B8E1DE", "#FEE0B6","#FDB863",
                       "#C51B7D","#DE77AE","#EDD3F2"];
       d3.scale.myColors = function() {
           return d3.scale.ordinal().range(myColors);
       };
-      
+
   var startChart1 = function() {
       //Regular pie chart example
       nv.addGraph(function() {
@@ -1196,12 +1206,12 @@ function DatewiseDashbord(LIMIT){
           }).y(function(d) {
               return d.value;
           }).showLabels(true).color(d3.scale.myColors().range());;
-  
+
           d3.select("#chart-1 svg").datum(exampleData()).transition().duration(350).call(chart);
-  
+
           return chart;
       });
-  
+
       //Donut chart example
       nv.addGraph(function() {
           var chart = nv.models.pieChart().x(function(d) {
@@ -1214,20 +1224,20 @@ function DatewiseDashbord(LIMIT){
           .donut(true)//Turn on Donut mode. Makes pie chart look tasty!
           .donutRatio(0.35)//Configure how big you want the donut hole size to be.
           .color(d3.scale.myColors().range());;
-  
+
           d3.select("#chart-1 svg").datum(exampleData()).transition().duration(350).call(chart);
-  
+
           return chart;
       });
-  
+
       //Pie chart example data. Note how there is only a single array of key-value pairs.
       function exampleData() {
           return dataResult.income_transection;
       }
-  
+
   };
-  
-  
+
+
   var startChart2 = function() {
       //Regular pie chart example
       nv.addGraph(function() {
@@ -1236,12 +1246,12 @@ function DatewiseDashbord(LIMIT){
           }).y(function(d) {
               return d.value;
           }).showLabels(true).color(d3.scale.myColors().range());;
-  
+
           d3.select("#chart-2 svg").datum(exampleData()).transition().duration(350).call(chart);
-  
+
           return chart;
       });
-  
+
       //Donut chart example
       nv.addGraph(function() {
           var chart = nv.models.pieChart().x(function(d) {
@@ -1254,19 +1264,19 @@ function DatewiseDashbord(LIMIT){
           .donut(true)//Turn on Donut mode. Makes pie chart look tasty!
           .donutRatio(0.35)//Configure how big you want the donut hole size to be.
           .color(d3.scale.myColors().range());;
-  
+
           d3.select("#chart-2 svg").datum(exampleData()).transition().duration(350).call(chart);
-  
+
           return chart;
       });
-  
+
       //Pie chart example data. Note how there is only a single array of key-value pairs.
       function exampleData() {
         return dataResult.expense_transection;
       }
-  
+
   };
-  
+
   function stream_layers(n, m, o) {
       if (arguments.length < 3)
           o = 0;
@@ -1277,7 +1287,7 @@ function DatewiseDashbord(LIMIT){
               a[i] += x * Math.exp(-w * w);
           }
       }
-  
+
       return d3.range(n).map(function() {
           var a = [], i;
           for ( i = 0; i < m; i++)
@@ -1287,23 +1297,23 @@ function DatewiseDashbord(LIMIT){
           return a.map(stream_index);
       });
   }
-  
+
   function stream_index(d, i) {
       return {
           x : i,
           y : Math.max(0, d)
       };
   }
-  
-  return {		
+
+  return {
       init : function() {
-        
+
           startChart1();
           startChart2();
       }
   };
   }();
-  
+
   nvd3Charts.init();
 
     }
@@ -1331,10 +1341,10 @@ function DatewiseDashbord(LIMIT){
         document.getElementById('mobile').value = dataResult.mobile ;
         document.getElementById('address').value = dataResult.address ;
         document.getElementById('amount_due').value = dataResult.customer_due ;
-        
+
         setTimeout(function (){
         calculation_of_two_number('SUMATION','invoice_payable','amount_due','Total_due');
-        }, 1000); 
+        }, 1000);
 
 
       }
@@ -1346,8 +1356,8 @@ function DatewiseDashbord(LIMIT){
 
 
  function CustomerTransaction(){
-  
-   
+
+
       var related_id = $('#related_id').val();
       var transection_head_id = $('#transection_head_id').val();
       var receive = getNum($('#receive').val());
@@ -1360,16 +1370,16 @@ function DatewiseDashbord(LIMIT){
       var ledger_id = $('#ledger_id').val();
       var note = $('#note').val();
       var code = $('#code').val();
-  
-  
+
+
       if (transection_to_id ==  '') {alert("Select Transection To"); $('#transection_to_id').focus(); return false; }
       if (transection_head_id ==  '') {alert("Select Head"); $('#transection_head_id').focus(); return false; }
       if (transection_by ==  '') {alert("Select Transection BY"); $('#transection_by').focus(); return false; }
-  
-   
-  
+
+
+
       $.ajax({
-        url: "form_action.php", 
+        url: "form_action.php",
         type: "POST",
         data: {
               related_id: related_id,
@@ -1384,29 +1394,29 @@ function DatewiseDashbord(LIMIT){
               note: note,
               action: 'save_customer_transection',
               code: code
-            
-            
+
+
             },
         cache: false,
         success: function(dataResult){
-        
+
         alert(dataResult);
         location.reload();
-        
-        
+
+
         }
         });
-  
-  
-  
-  
-    }
-  
 
-  
+
+
+
+    }
+
+
+
     function income_transection(){
-  
-   
+
+
       var related_id = $('#related_id').val();
       var tr_type = $('#tr_type').val();
       var transection_head_id = $('#transection_head_id').val();
@@ -1418,17 +1428,17 @@ function DatewiseDashbord(LIMIT){
       var ledger_id = $('#ledger_id').val();
       var note = $('#note').val();
       var code = $('#code').val();
-  
-  
+
+
       if (transection_to_id ==  '') {alert("Select Transection To"); $('#transection_to_id').focus(); return false; }
       if (transection_head_id ==  '') {alert("Select Head"); $('#transection_head_id').focus(); return false; }
       if (transection_by ==  '') {alert("Select Transection BY"); $('#transection_by').focus(); return false; }
-  
+
       if (amount ==  '') {alert("Amount is empty"); $('#amount').focus(); return false; }
       if (amount < 0) {alert("Amount can not nagative"); $('#amount').focus(); return false; }
-  
+
       $.ajax({
-        url: "form_action.php", 
+        url: "form_action.php",
         type: "POST",
         data: {
               related_id: related_id,
@@ -1443,41 +1453,41 @@ function DatewiseDashbord(LIMIT){
               note: note,
               action: 'save_income_transection',
               code: code
-            
-            
+
+
             },
         cache: false,
         success: function(dataResult){
-        
+
         alert(dataResult);
         location.reload();
-        
-        
+
+
         }
         });
-  
-  
-  
-  
+
+
+
+
     }
-  
-  
 
 
-  
+
+
+
 $('#final_local_purches').on('click', function() {
 
     var count_cart = $('#count_cart').val();
-    var supplier_id = $('#supplier_id').val(); 
-    var invoice_date = $('#invoice_date').val(); 
-    var related_id = $('#related_id').val(); 
+    var supplier_id = $('#supplier_id').val();
+    var invoice_date = $('#invoice_date').val();
+    var related_id = $('#related_id').val();
 
-    var supplier_bill_no = $('#supplier_bill_no').val(); 
+    var supplier_bill_no = $('#supplier_bill_no').val();
     var total_transport_cost = getNum($('#total_transport_cost').val());
     var total_vat_cost = getNum($('#total_vat_cost').val());
     var pay_supplier = getNum($('#pay_supplier_now').val());
 
-  
+
     if(supplier_id == '' ){ alert('Select a Supplier'); return false ; }else{}
     if(count_cart == 0  ){ alert('No Item Added'); return false ; }else{}
     if(supplier_bill_no == '' ){ alert('Bill no is empty'); return false ; }else{}
@@ -1498,7 +1508,7 @@ $('#final_local_purches').on('click', function() {
             pay_supplier: pay_supplier,
             total_transport_cost: total_transport_cost,
             invoice_date: invoice_date
-            
+
           },
           dataType: 'json',
           cache: false,
@@ -1506,16 +1516,16 @@ $('#final_local_purches').on('click', function() {
 
              alert(dataResult.mess);
              $("#final_local_purches").removeAttr("disabled");
-             $("#add_local_purches").removeAttr("disabled");                    
+             $("#add_local_purches").removeAttr("disabled");
             window.open("purchase_invoice_copy.php?id=" +dataResult.last_id );
             window.location.replace("sales/Local-Purchase/New");
 
-             
+
           }
         });
-   
-    
- 
+
+
+
     });
 
 function updateCartData(){
@@ -1556,13 +1566,13 @@ $.ajax({
   cache: false,
   success: function(dataResult){
 
-  alert(dataResult);     
+  alert(dataResult);
   $("#refresh_cart").load('cart_sales_entry.php?related_id='+sales_invoice_id );
-  
+
   }
 });
 
-  
+
 }
 
 
@@ -1572,22 +1582,22 @@ function edit_purches(id,product_id,serial_no,sales_price,warranty,purches_price
 
 
     $('#related_product_id').val(id);
-    $("#product_id").val(product_id).change(); 
+    $("#product_id").val(product_id).change();
     $('#serial_no').val(serial_no);
     $("#serial_no").attr("disabled", "disabled");
     $('#sales_price').val(sales_price);
     $("#warranty").val(warranty).change();
     $('#purches_price').val(purches_price);
     $('#quantity').val(quantity);
-  
-  } 
-  
+
+  }
+
 
 
 
 $('#add_local_purches').on('click', function() {
 
-  
+
     var related_id = $('#related_id').val();
     var related_product_id = $('#related_product_id').val();
     var product_id = $('#product_id').val();
@@ -1632,7 +1642,7 @@ $('#add_local_purches').on('click', function() {
           $("#add_local_purches").removeAttr("disabled");
           $('#quantity').val('');
           $("#refresh_cart").load('cart_local_purches.php?related_id='+related_id );
-        
+
 
           setTimeout(function (){
             document.getElementById('mess_box').innerHTML = '';
@@ -1644,12 +1654,12 @@ $('#add_local_purches').on('click', function() {
             $("#add_cart_sale").removeAttr("disabled");
             purchase_sub_total();
             calculation_of_three_number('sub_total','total_transport_cost','total_vat_cost','invoice_total');
-          }, 1000); 
+          }, 1000);
 
-        
+
         }
       });
-   
+
     });
 
 
@@ -1673,7 +1683,7 @@ function fatch_supplier_due(SUPPLIERID){
 
   }
 
-  
+
   $('#serial_no').on('keypress',function(e){
 
     if(e.which == 13) {
@@ -1689,7 +1699,7 @@ if(value == '' ){
   document.getElementById('purches_price').value = 0.00 ;
   document.getElementById('sales_price').value = 0.00 ;
   document.getElementById('warranty').value = '' ;
-  $("#warranty").val('').change(); 
+  $("#warranty").val('').change();
 
 
 }else{
@@ -1706,13 +1716,13 @@ if(value == '' ){
 
       document.getElementById('purches_price').value = dataResult.p_price ;
       document.getElementById('sales_price').value = dataResult.s_price ;
-      $("#warranty").val(dataResult.warranty).change(); 
+      $("#warranty").val(dataResult.warranty).change();
       $('#serial_no').focus();
 
     }
   });
 }
-    
+
 
 
   }
@@ -1730,8 +1740,8 @@ $('#save_supplier').on('click', function() {
 
     if(supplier_name!=""  ){
 
-    
-      
+
+
       $.ajax({
         url: "form_action.php",
         type: "POST",
@@ -1747,18 +1757,18 @@ $('#save_supplier').on('click', function() {
         cache: false,
         success: function(dataResult){
           if(dataResult == 'Update Success' || dataResult == 'Insert Success'){
-            
+
             $("#success").show();
-            $('#success').html(dataResult); 	
-            location.reload(); 
+            $('#success').html(dataResult);
+            location.reload();
           }else{
             $("#save_supplier").removeAttr("disabled");
             $('#myform').find('input:text').val('');
             $("#success").show();
-            $('#success').html(dataResult); 	
+            $('#success').html(dataResult);
             location.reload();
           }
-            
+
         }
       });
       }
@@ -1766,12 +1776,12 @@ $('#save_supplier').on('click', function() {
         alert('Please fill all the field !');
         $("#save_supplier").removeAttr("disabled");
       }
-   
+
     });
 
 
 $('#save_customer').on('click', function() {
-   
+
 
     var related_id = $('#related_id').val();
     var customer_type=document.querySelector('input[name="switch-radio1"]:checked').value;
@@ -1782,7 +1792,7 @@ $('#save_customer').on('click', function() {
     var shop_name = $('#shop_name').val();
 
     var creadit_limit = getNum($('#creadit_limit').val());
-  
+
 
 if(mobile == '' ){ document.getElementById('mess_box_mobile').innerHTML = '<b class="text-danger"> Mobile number can not Blank</b>'; return false; }
 if(shop_name == '' ){ document.getElementById('mess_box_shop_name').innerHTML = '<b class="text-danger"> Shop Name number can not Blank</b>'; return false; }
@@ -1793,8 +1803,8 @@ if(creadit_limit == '' || creadit_limit ==  0 || creadit_limit < 0  ){ document.
 $("#save_customer").attr("disabled", "disabled");
 
 
-    
-      
+
+
       $.ajax({
         url: "form_action.php",
         type: "POST",
@@ -1812,18 +1822,18 @@ $("#save_customer").attr("disabled", "disabled");
         cache: false,
         success: function(dataResult){
           if(dataResult == 'Update Success' || dataResult == 'Insert Success'){
-            
+
             $("#success").show();
-            $('#success').html(dataResult); 	
+            $('#success').html(dataResult);
             window.location.replace("sales/Customer-Setup/New");
-        
+
           }else{
             $("#save_customer").removeAttr("disabled");
             $('#mobile').val('');
             $("#success").show();
-            $('#success').html(dataResult); 	
+            $('#success').html(dataResult);
           }
-            
+
         }
       });
 
@@ -1838,8 +1848,8 @@ $("#save_customer").attr("disabled", "disabled");
 
     var count_cart = $('#count_cart').val();
 
-    
-    
+
+
     if(count_cart > 0  ){
       $.ajax({
         url: "form_action.php",
@@ -1853,7 +1863,7 @@ $("#save_customer").attr("disabled", "disabled");
 
             alert(dataResult.mess);
             $("#add_cart_writeoff").removeAttr("disabled");
-            $("#final_writeoff").removeAttr("disabled");                    
+            $("#final_writeoff").removeAttr("disabled");
            window.open("purchase_invoice_copy.php?id=" +dataResult.last_id );
            location.reload();
         }
@@ -1876,7 +1886,7 @@ $("#save_customer").attr("disabled", "disabled");
         var transport_cost = getNum($('#total_transport_cost').val());
         var total_vat_cost = getNum($('#total_vat_cost').val());
         var receive_now = getNum($('#receive_now').val());
-   
+
         var new_customerName = $('#new_customerName').val();
         var mobile = $('#mobile').val();
         var address = $('#address').val();
@@ -1887,11 +1897,11 @@ $("#save_customer").attr("disabled", "disabled");
         if(invoice_date == '' ){alert('Date is empty'); return false; }
 
         if($('#customer_id').is(':disabled')){
-       
+
             if(new_customerName == '' ){alert('Customer Name cant empty'); return false; }
             if(mobile == '' ){alert('Mobile cant empty'); return false; }
             if(address == '' ){alert('Address cant empty'); return false; }
-             
+
             var is_it_new_customer = 'YES';
 
         }else{
@@ -1927,8 +1937,8 @@ $("#save_customer").attr("disabled", "disabled");
             window.open("Sales-Challan-Copy.php?id=" +dataResult.last_id );
             location.reload();
               }
-           
-          
+
+
           }
 
         });
@@ -1941,7 +1951,7 @@ $("#save_customer").attr("disabled", "disabled");
   $('#add_cart_writeoff').on('click', function() {
     $("#add_cart_writeoff").attr("disabled", "disabled");
 
-    
+
     var related_id = $('#related_id').val();
     var product_id = $('#product_id').val();
     var quantity = getNum($('#quantity').val());
@@ -1950,7 +1960,7 @@ $("#save_customer").attr("disabled", "disabled");
     var sales_price = getNum($('#sales_price').val());
     var warranty = $('#warranty').val();
 
-    
+
     if(product_id!="" && quantity!=""  && serial_no!="" ){
       $.ajax({
         url: "form_action.php",
@@ -1974,12 +1984,12 @@ $("#save_customer").attr("disabled", "disabled");
             $("#add_cart_writeoff").removeAttr("disabled");
             $('#serial_no').val('');
             $("#refresh_cart").load('opening-stock-cart.php');
-          
+
             setTimeout(function(){
               document.getElementById('mess_box').innerHTML = '';
            }, 2000);
 
-        
+
         }
       });
       }
@@ -2004,15 +2014,15 @@ $("#save_customer").attr("disabled", "disabled");
 
         var NUMBER1 = getNum($('#' + NUMBER1).val());
         var NUMBER2 = getNum($('#' + NUMBER2).val());
-        
+
         if(TYPE == 'DIFFREANCE'){
           document.getElementById(RESULT_ID).value = getNum(NUMBER1-NUMBER2) ;
           document.getElementById(RESULT_ID).innerHTML = getNum(NUMBER1-NUMBER2) ;
-    
+
         }else if(TYPE == 'MULTIFICATION'){
           document.getElementById(RESULT_ID).value = getNum(NUMBER1*NUMBER2) ;
           document.getElementById(RESULT_ID).innerHTML = getNum(NUMBER1*NUMBER2) ;
-    
+
         }else if(TYPE == 'DIVISION'){
           document.getElementById(RESULT_ID).value = getNum(NUMBER1/NUMBER2) ;
           document.getElementById(RESULT_ID).innerHTML = getNum(NUMBER1/NUMBER2) ;
@@ -2021,15 +2031,15 @@ $("#save_customer").attr("disabled", "disabled");
 
           document.getElementById(RESULT_ID).value = getNum(+NUMBER1 + +NUMBER2) ;
           document.getElementById(RESULT_ID).innerHTML = getNum(+NUMBER1 + +NUMBER2) ;
-    
+
         }else{
           document.getElementById(RESULT_ID).value = '';
           document.getElementById(RESULT_ID).innerHTML = '';
-    
+
         }
-    
-        
-        
+
+
+
                 }
 
 
@@ -2039,26 +2049,26 @@ $("#save_customer").attr("disabled", "disabled");
         var NUMBER1 = getNum($('#' + NUMBER1).val());
         var NUMBER2 = getNum($('#' + NUMBER2).val());
         var NUMBER3 = getNum($('#' + NUMBER3).val());
-  
-      
+
+
         document.getElementById(RESULT_ID).value = (+NUMBER1 + +NUMBER2 + +NUMBER3) ;
-        
-        
+
+
                 }
 
 
     function purchase_sub_total(){
-      
+
         var cart_sub_total = getNum($('#cart_sub_total').val());
         document.getElementById('sub_total').value = cart_sub_total;
-      
+
         }
 
 
 
 $('#save_product').on('click', function() {
 
-  
+
       $("#save_product").attr("disabled", "disabled");
 
 
@@ -2069,10 +2079,10 @@ $('#save_product').on('click', function() {
       var safty_stock = $('#safty_stock').val();
       var product_code = $('#product_code').val();
 
-      
+
       if(product_name!="" && category_name!=""   ){
 
-      
+
         $.ajax({
           url: "form_action.php",
           type: "POST",
@@ -2091,7 +2101,7 @@ $('#save_product').on('click', function() {
           success: function(dataResult){
              alert('Product Saved');
              window.location.replace("Setup/Product-Setup/New");
-          
+
           }
         });
         }
@@ -2100,7 +2110,7 @@ $('#save_product').on('click', function() {
           $("#save_product").removeAttr("disabled");
         }
       });
-  
+
 
 function calTada(){
 
@@ -2109,15 +2119,15 @@ function calTada(){
     var medical = 0.16*basic;
     var house_rent = 0.34*basic;
     var over_time_bill = 0.5*basic;
-  
-  
+
+
     document.getElementById("basic").value=basic;
     document.getElementById("medical").value=medical;
     document.getElementById("house_rent").value=house_rent;
     document.getElementById("over_time_bill").value=over_time_bill;
-  
-  
-  
+
+
+
   }
 
 
@@ -2140,7 +2150,7 @@ $('#save_employee_data').on('click', function() {
     var district_id = $('#district_id').val();
     var upazila_id = $('#upazilla_id').val();
     var union_id = $('#union_id').val();
-  
+
     var village = $('#village').val();
     var house = $('#house').val();
     var nid = $('#nid').val();
@@ -2159,12 +2169,12 @@ $('#save_employee_data').on('click', function() {
     var medical = $('#medical').val();
     var po_office = $('#po_office').val();
     var birth_date = $('#birth_date').val();
-  
-    
+
+
     var emergency_contact = $('#emergency_contact').val();
     var conf_d = $('#conf_d').val();
     var generate_salary_sheet = $('#generate_salary_sheet').val();
-   
+
     if( name == ""){ alert('Name cant not empty'); return false ;}
     if( joining_department == ""){ alert('joining department cant not empty'); return false ;}
     if( present_department == ""){ alert('Present department cant not empty'); return false ;}
@@ -2180,14 +2190,14 @@ $('#save_employee_data').on('click', function() {
     if( da == ""){ alert('D.A cant not empty'); return false ;}
     if( joining_salary == ""){ alert('joining salary cant not empty'); return false ;}
     if( present_salary == ""){ alert('present salary cant not empty'); return false ;}
-  
-  
-   
+
+
+
     $.ajax({
                 url: "form_action.php",
                 type: "POST",
-                data: { 
-            
+                data: {
+
                   action: 'save_employee_data',
                   related_id : related_id ,
                   birth_date: birth_date,
@@ -2226,22 +2236,22 @@ $('#save_employee_data').on('click', function() {
                   emergency_contact: emergency_contact,
                   conf_d: conf_d,
                   generate_salary_sheet: generate_salary_sheet
-  
+
                 },
                 cache: false,
                 success: function(dataResult){
                   alert(dataResult);
                     $("#save_employee_data").removeAttr("disabled");
-      
+
                   window.location.replace("HRM/Employee-Profile/New");
-                
-                  
-                  
+
+
+
                 }
               });
-  
+
             });
-          
+
 
 function block_user(ADMINID){
 
@@ -2249,12 +2259,12 @@ function block_user(ADMINID){
 
     var check_status =document.getElementById('user_block').checked;
     var emp_name = $('#emp_name').val();
-  
+
     if(check_status === true){
       mess = 'Unblock';
     }else{
       mess = 'Block';
-  
+
     }
     var x = window.confirm("Are you sure to " + mess + " this user?");
     if(x){
@@ -2270,13 +2280,13 @@ function block_user(ADMINID){
       },
       cache: false,
       success: function(html){
-        alert(html);      
+        alert(html);
         location.reload();
       }
-  
+
     });
     }
-  
+
   }
 
 
@@ -2284,8 +2294,8 @@ function block_user(ADMINID){
 function give_access(MENU_ID){
 
     var employee_id = $('#employee_id').val();
-   
-  
+
+
     if(document.getElementById("view_check_" + MENU_ID ).checked){
       var view_check = 'Checked';
       }else{
@@ -2302,15 +2312,15 @@ function give_access(MENU_ID){
         },
         cache: false,
         success: function(dataResult){
-          alert(dataResult); 
+          alert(dataResult);
           window.location.replace("Setup/User-Management/" + employee_id );
-  
+
         }
-    
+
       });
-  
+
   }
-  
+
 
 
 
@@ -2319,16 +2329,16 @@ $('#create_user').on('click', function() {
 
     $("#create_user").attr("disabled", "disabled");
     var related_id = $('#related_id').val();
-  
+
     var user_name = $('#username').val();
-  
+
     var user_password = $('#user_password').val();
   var employee_id = $('#employee_id').val();
   var brunch_id =$('#brunch_id').val();
   var user_type =$('#user_type').val();
-  
-  
-  
+
+
+
     if(user_name!="" && user_password!="" ){
       $.ajax({
         url: "form_action.php",
@@ -2344,28 +2354,28 @@ $('#create_user').on('click', function() {
         },
         cache: false,
         success: function(dataResult){
-            $("#create_user").removeAttr("disabled");	
+            $("#create_user").removeAttr("disabled");
             if(dataResult == '1'){
                 alert('User Create Success');
                 window.location.replace("Setup/User-Management/" + employee_id );
-  
+
             }else if(dataResult == '2'){
               alert('User Update Success');
               window.location.replace("Setup/User-Management/" + employee_id );
             }else{
   alert(dataResult);
             }
-          
+
         }
       });
       }
       else{
         alert('Please fill all the field !');
         $("#create_user").removeAttr("disabled");
-  
+
       }
     });
-  
+
     function get_employee_details(ID){
 
         $.ajax({
@@ -2377,8 +2387,8 @@ $('#create_user').on('click', function() {
           },
           cache: false,
           success: function(dataResult){
-            $('#load_emailoyee_details').html(dataResult); 	
+            $('#load_emailoyee_details').html(dataResult);
           }
-      
+
         });
       }
