@@ -466,14 +466,18 @@ if($related_id == 'new_id'){
 }else if ($_POST['action'] == 'final_local_purches'){
 
 
+    // All-or-nothing completion: every write below commits together, or nothing is saved
+    // and the real database error is returned to the browser instead of a silent HTTP 500.
+    try{
+        DB::conn()->beginTransaction();
 
-    $supplier_id= clean($_POST['supplier_id']);
-    $supplier_bill_no= clean($_POST['supplier_bill_no']);
-    $total_vat_cost= clean($_POST['total_vat_cost']);
-    $pay_supplier= clean($_POST['pay_supplier']);
-    $total_transport_cost= clean($_POST['total_transport_cost']);
-    $invoice_date = date("Y-m-d", strtotime($_POST['invoice_date']));
-    $related_id= clean($_POST['related_id']);
+        $supplier_id= clean($_POST['supplier_id']);
+        $supplier_bill_no= clean($_POST['supplier_bill_no']);
+        $total_vat_cost= clean($_POST['total_vat_cost']);
+        $pay_supplier= clean($_POST['pay_supplier']);
+        $total_transport_cost= clean($_POST['total_transport_cost']);
+        $invoice_date = date("Y-m-d", strtotime($_POST['invoice_date']));
+        $related_id= clean($_POST['related_id']);
 
 
    if($related_id == 'new_id' ){
@@ -504,13 +508,15 @@ if($related_id == 'new_id'){
 
     
 		}else{
-			 $transection_id = NULL ; 
+			 $transection_id = NULL ;
 		}
 
+	// NULL must be written as SQL NULL, not '' - strict SQL mode rejects '' for an INT column
+	$transection_id_sql = ($transection_id === NULL || $transection_id === '') ? 'NULL' : "'".$transection_id."'";
 
 
-	$query1 = DB::conn()->prepare("UPDATE `purchase` 
-	
+	$query1 = DB::conn()->prepare("UPDATE `purchase`
+
 	SET
 
 	`status` = 'Done',
@@ -519,7 +525,7 @@ if($related_id == 'new_id'){
     `vat_cost` = '".$total_vat_cost."',
 	`transport_cost` = '".$total_transport_cost."',
 	`invoice_date` = '".$invoice_date."',
-	`transection_id` = '".$transection_id."',
+	`transection_id` = ".$transection_id_sql.",
 	`date` = '" . date("Y-m-d") . "',
 	`time` =  '" . date("h:i:s a") . "',
 	`poster` =   '" . $_SESSION['SECURITYZONE_SESS_MEMBER_ID'] . "',
@@ -597,14 +603,17 @@ $query2->execute();
 
 	}else{
 
-		$transection_id = NULL ; 
+		$transection_id = NULL ;
 
 	}
 
 
 }
 
-	$query1 = DB::conn()->prepare("UPDATE `purchase` 
+	// NULL must be written as SQL NULL, not '' - strict SQL mode rejects '' for an INT column
+	$transection_id_sql = ($transection_id === NULL || $transection_id === '') ? 'NULL' : "'".$transection_id."'";
+
+	$query1 = DB::conn()->prepare("UPDATE `purchase`
 
 	SET
 
@@ -612,7 +621,7 @@ $query2->execute();
 	`supplier_bill_no` = '".$supplier_bill_no."',
 	`vat_cost` = '".$total_vat_cost."',
 	`transport_cost` = '".$total_transport_cost."',
-	`transection_id` = '".$transection_id."',
+	`transection_id` = ".$transection_id_sql.",
 	`invoice_date` = '".$invoice_date."',
 	`date` = '" . date("Y-m-d") . "',
 	`time` =  '" . date("h:i:s a") . "',
@@ -637,7 +646,13 @@ $query2->execute();
 
    }
 
+        DB::conn()->commit();
 	print json_encode(array ('mess' => $mess , 'last_id' => $last_id));
+
+    }catch (Throwable $e){
+        if (DB::conn() && DB::conn()->inTransaction()) { DB::conn()->rollBack(); }
+        print json_encode(array ('mess' => 'Server error: '.$e->getMessage() , 'last_id' => 0));
+    }
 
 
 }else if($_POST['action'] == 'final_sales_invocie' ){
@@ -826,8 +841,12 @@ $last_id = '' ;
 		}
 	
 	
-	} 
-	$query1 = DB::conn()->prepare("UPDATE `sales_invoice` 
+	}
+
+	// NULL must be written as SQL NULL, not '' - strict SQL mode rejects '' for an INT column
+	$transection_id_sql = ($transection_id === NULL || $transection_id === '') ? 'NULL' : "'".$transection_id."'";
+
+	$query1 = DB::conn()->prepare("UPDATE `sales_invoice`
 
 	SET
 	`customer_id` = '".$customer_id."',
@@ -836,7 +855,7 @@ $last_id = '' ;
 	`invoice_date` ='".$invoice_date."',
 	`transport_cost` ='".$transport_cost."',
 	`total_vat_cost` ='".$total_vat_cost."',
-	`transection_id` = '".$transection_id."',
+	`transection_id` = ".$transection_id_sql.",
 	`poster` ='" . $_SESSION['SECURITYZONE_SESS_MEMBER_ID'] . "',
 	`status` = 'Done'
 
