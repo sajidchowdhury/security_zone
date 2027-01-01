@@ -22,3 +22,6 @@ Thumbs.db
 .idea/
 .vscode/
 xml_*.xml
+
+# staging schema is intentionally versioned
+!scripts/staging/*.sql
