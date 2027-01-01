@@ -287,7 +287,10 @@ INSERT INTO menu_list (id, sort, menu, parent_id, menu_link, status) VALUES
 (9,  9, 'Expense',                0, 'Account/EXPENSE/New',                         'Done'),
 (10, 10, 'Income',                0, 'Account/INCOME/New',                          'Done'),
 (11, 11, 'Opening Stock',         0, 'Inventory/Finished-Goods-Opening-Stock/New',  'Done'),
-(12, 12, 'User Management',       0, 'Setup/User-Management/New',                   'Done');
+(12, 12, 'User Management',       0, 'Setup/User-Management/New',                   'Done'),
+(13, 13, 'Bank Setup',            0, 'Account/Bank-Setup/New',                      'Done'),
+(14, 14, 'Mobile Banking',        0, 'Account/Mobile-Banking/New',                  'Done'),
+(15, 15, 'Employee Profile',      0, 'HRM/Employee-Profile/New',                    'Done');
 
 INSERT INTO menu_permission (employee_id, menu_id, view_check, edit_check)
 SELECT 1, id, 'Checked', 'Checked' FROM menu_list;
