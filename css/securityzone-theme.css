@@ -693,3 +693,40 @@ blockquote { border-left-color: var(--sz-border); color: var(--sz-muted); }
 }
 .message-box .mb-middle .mb-title { color: var(--sz-text); font-family: var(--sz-font); }
 .message-box .mb-middle .mb-content p { color: var(--sz-muted); }
+
+/* ==========================================================================
+   Shell refinements: no entrance animations, professional top bar
+   ========================================================================== */
+
+/* remove the template's entrance animations (bounceIn / flash / fadeIn ...) -
+   cards and tables appear instantly on load */
+.animated,
+.animated.bounceIn,
+.animated.bounce,
+.animated.flash,
+.animated.fadeIn,
+.animated.fadeInUp,
+.animated.zoomIn,
+.animated.bounceInDown,
+.animated.fadeInDown { animation: none !important; transition: none !important; }
+
+/* top bar: consistent icon rhythm, icon-only theme switch among the right icons */
+.x-navigation.x-navigation-horizontal > li > a { padding: 13px 16px; }
+.x-navigation.x-navigation-horizontal > li > a > .fa { font-size: 15px; }
+.x-navigation.x-navigation-horizontal .sz-theme-item { padding: 0 8px; }
+.x-navigation.x-navigation-horizontal .sz-theme-item #sz-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: #cdd8e6;
+  padding: 8px 10px;
+  border-radius: var(--sz-radius-sm);
+  min-height: 0;
+}
+.x-navigation.x-navigation-horizontal .sz-theme-item #sz-theme-toggle:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.x-navigation.x-navigation-horizontal .sz-theme-item #sz-theme-toggle .fa { font-size: 15px; margin: 0; }
+/* icon-only: the label span is hidden (title attribute carries the text) */
+.x-navigation.x-navigation-horizontal .sz-theme-item #sz-theme-toggle span:not(.fa):not([aria-hidden]) { display: none; }
