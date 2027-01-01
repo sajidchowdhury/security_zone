@@ -143,6 +143,16 @@ code, kbd, pre { font-family: var(--sz-mono); }
   font-weight: 700;
   box-shadow: 0 0 0 2px var(--sz-topbar);
 }
+/* the tree builder emits an empty <li> placeholder when opening a submenu */
+.x-navigation li:empty { display: none; }
+/* the template colours the profile name inline - keep it readable on navy */
+.x-navigation .profile-data-name b { color: var(--sz-sidebar-text) !important; }
+
+/* the sidebar column runs the full page height down to the footer instead of
+   stopping where its own content ends */
+.page-container { min-height: 100vh; background: var(--sz-sidebar); }
+.page-sidebar { min-height: 100vh; }
+.page-sidebar .x-navigation { min-height: calc(100vh - 10px); }
 
 /* breadcrumb strip */
 #load_breadcrumb,
