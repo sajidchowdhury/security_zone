@@ -1,10 +1,23 @@
-<?php 
+<?php
 $balance_info = FIND::CASH_VIEW('TODAY','','');
 $receivepayment_info = FIND::RECEIVE_PAYMENT('TODAY','','');
 $income_transection_info = FIND::INCOME_TRANSECTION_DONUT('TODAY','','');
 $expense_transection_info = FIND::EXPENSE_TRANSECTION_DONUT('TODAY','','');
 
-?>  
+// Real numbers for the summary widgets (read-only; replaces the template's
+// hard-coded placeholders "48 New messages" / "375 Registered users").
+$sz_today_sales = 0;
+$sz_today_purchase = 0;
+$sz_customer_count = 0;
+$sz_product_count = 0;
+try {
+    $sz_today_sales = DB::conn()->query("SELECT COUNT(*) FROM `sales_invoice` WHERE `status` = 'Done' AND `invoice_date` = CURDATE()")->fetchColumn();
+    $sz_today_purchase = DB::conn()->query("SELECT COUNT(*) FROM `purchase` WHERE `status` = 'Done' AND `invoice_date` = CURDATE()")->fetchColumn();
+    $sz_customer_count = DB::conn()->query("SELECT COUNT(*) FROM `setup_customer` WHERE `status` = 'Done'")->fetchColumn();
+    $sz_product_count = DB::conn()->query("SELECT COUNT(*) FROM `setup_product` WHERE `status` = 'Done'")->fetchColumn();
+} catch (Throwable $e) { /* keep zero values rather than breaking the dashboard */ }
+
+?>
   <!-- PAGE CONTENT WRAPPER -->
   <div class="page-content-wrap" style="padding-top:30px">
                     
@@ -49,49 +62,55 @@ $expense_transection_info = FIND::EXPENSE_TRANSECTION_DONUT('TODAY','','');
                             
                         </div>
                         <div class="col-md-3">
-                            
-                            <!-- START WIDGET MESSAGES -->
-                            <div class="widget widget-default widget-item-icon" onclick="location.href='pages-messages.html';">
+
+                            <!-- START WIDGET SALES TODAY -->
+                            <div class="widget widget-default widget-item-icon">
                                 <div class="widget-item-left">
-                                    <span class="fa fa-envelope"></span>
-                                </div>                             
-                                <div class="widget-data">
-                                    <div class="widget-int num-count">48</div>
-                                    <div class="widget-title">New messages</div>
-                                    <div class="widget-subtitle">In your mailbox</div>
-                                </div>      
-                               
-                            </div>                            
-                            <!-- END WIDGET MESSAGES -->
-                            
-                        </div>
-                        <div class="col-md-3">
-                            
-                            <!-- START WIDGET REGISTRED -->
-                            <div class="widget widget-default widget-item-icon" onclick="location.href='pages-address-book.html';">
-                                <div class="widget-item-left">
-                                    <span class="fa fa-user"></span>
+                                    <span class="fa fa-shopping-cart"></span>
                                 </div>
                                 <div class="widget-data">
-                                    <div class="widget-int num-count">375</div>
-                                    <div class="widget-title">Registred users</div>
-                                    <div class="widget-subtitle">On your website</div>
+                                    <div class="widget-int"><?php print (int)$sz_today_sales;?></div>
+                                    <div class="widget-title">Sales today</div>
+                                    <div class="widget-subtitle">Completed invoices</div>
                                 </div>
-                                                          
-                            </div>                            
-                            <!-- END WIDGET REGISTRED -->
-                            
+
+                            </div>
+                            <!-- END WIDGET SALES TODAY -->
+
                         </div>
                         <div class="col-md-3">
-                            
-                            <!-- START WIDGET CLOCK -->
-                            <div class="widget widget-info widget-padding-sm">
-                                <div class="widget-big-int plugin-clock">00:00</div>                            
-                                <div class="widget-subtitle plugin-date">Loading...</div>
-                                                        
-                            </div>                        
-                            <!-- END WIDGET CLOCK -->
-                            
+
+                            <!-- START WIDGET PURCHASES TODAY -->
+                            <div class="widget widget-default widget-item-icon">
+                                <div class="widget-item-left">
+                                    <span class="fa fa-truck"></span>
+                                </div>
+                                <div class="widget-data">
+                                    <div class="widget-int"><?php print (int)$sz_today_purchase;?></div>
+                                    <div class="widget-title">Purchases today</div>
+                                    <div class="widget-subtitle">Completed invoices</div>
+                                </div>
+
+                            </div>
+                            <!-- END WIDGET PURCHASES TODAY -->
+
+                        </div>
+                        <div class="col-md-3">
+
+                            <!-- START WIDGET CUSTOMERS -->
+                            <div class="widget widget-default widget-item-icon" onclick="location.href='sales/Customer-Setup/New';">
+                                <div class="widget-item-left">
+                                    <span class="fa fa-users"></span>
+                                </div>
+                                <div class="widget-data">
+                                    <div class="widget-int"><?php print (int)$sz_customer_count;?></div>
+                                    <div class="widget-title">Customers</div>
+                                    <div class="widget-subtitle">Registered customers</div>
+                                </div>
+
+                            </div>
+                            <!-- END WIDGET CUSTOMERS -->
+
                         </div>
                     </div>
                     <!-- END WIDGETS -->                    
