@@ -107,6 +107,7 @@
     var button = document.createElement('button');
     button.type = 'button';
     button.id = 'sz-theme-toggle';
+    button.title = 'Switch dark / light mode';
     button.setAttribute('aria-label', 'Switch color theme');
     button.addEventListener('click', function () {
       applyTheme(root.getAttribute('data-sz-theme') === 'dark' ? 'light' : 'dark');
@@ -115,9 +116,10 @@
     var bar = document.querySelector('.x-navigation-horizontal');
     if (bar) {
       var li = document.createElement('li');
-      li.className = 'xn-icon-button sz-theme-item';
+      li.className = 'xn-icon-button pull-right sz-theme-item';
       li.appendChild(button);
-      bar.appendChild(li);
+      var signout = bar.querySelector('li.pull-right:last-of-type');
+      if (signout) { bar.insertBefore(li, signout); } else { bar.appendChild(li); }
     } else {
       document.body.appendChild(button);
     }

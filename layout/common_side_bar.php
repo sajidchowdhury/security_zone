@@ -72,41 +72,110 @@ foreach($fetch_list1 AS $fetch1){
 
 
 /* ------------------------------------------------------------------
-   "Add New" group (presentation only): collect the setup screens under
-   one collapsible parent and relabel them. The menu rows, permissions
-   and links in the database are untouched - grouping happens after the
-   permission filter, so users only ever see items they may see.
+   Menu groups (presentation only): collect related items under
+   collapsible parents. The menu rows, permissions and links in the
+   database are untouched - grouping happens after the permission
+   filter, so users only ever see items they may see. Items that match
+   no group stay top-level.
    ------------------------------------------------------------------ */
-$szGroupPatterns = array(
-    'Supplier-Setup'   => 'Add Supplier',
-    'Customer-Setup'   => 'Add Customer',
-    'Bank-Setup'       => 'Add Bank',
-    'Product-Setup'    => 'Add Product',
-    'User-Management'  => 'Add User',
-    'Employee-Profile' => 'Add Employee',
-    'Mobile-Banking'   => 'Mobile Banking',
+$szTopOrder = array();
+foreach ($arr as $id => $d) { if ($d['parent_id'] == 0) { $szTopOrder[] = $id; } }
+
+$szGroupDefs = array(
+    'Add New' => array(
+        'Supplier-Setup'   => 'Add Supplier',
+        'Customer-Setup'   => 'Add Customer',
+        'Bank-Setup'       => 'Add Bank',
+        'Product-Setup'    => 'Add Product',
+        'User-Management'  => 'Add User',
+        'Employee-Profile' => 'Add Employee',
+        'Mobile-Banking'   => 'Mobile Banking',
+    ),
+    'Purchase' => array(
+        'Local-Purchase'  => null,
+        'Return-Local'    => null,
+        'Purches-Return'  => null,
+        'Opening-Stock'   => null,
+        'Finished-Goods-Opening-Stock' => null,
+    ),
+    'Sales' => array(
+        'Sales-Entry'          => null,
+        'Sales-Return'         => null,
+        'Return-From-Customer' => null,
+        'Quotation'            => null,
+    ),
+    'Settings' => array(
+        'Company-Setup' => null,
+        'Brunch'        => null,
+        'Designation'   => null,
+        'Department'    => null,
+        'Account-Head'  => null,
+        'Ladger'        => null,
+    ),
 );
-$szGroupId = 'addnew';
-$szHasGroup = false;
+
+// Reports first: everything that opens the report module or is a report
+// (Dashboard is explicitly excluded and stays top-level)
+$szGroupedIds = array();
 foreach ($arr as $id => $d) {
     if ($d['parent_id'] != 0) continue;
-    foreach ($szGroupPatterns as $needle => $label) {
-        if (stripos($d['menu_link'], $needle) !== false) {
-            $arr[$id]['parent_id'] = $szGroupId;
-            $arr[$id]['menu'] = $label;
-            $szHasGroup = true;
-            break;
+    $l = strtolower($d['menu_link'] . ' ' . $d['menu']);
+    if (stripos($l, 'dashboard') !== false) continue;
+    if (stripos($d['menu_link'], 'report/') === 0 || stripos($l, 'report') !== false || stripos($l, 'due') !== false
+        || stripos($l, 'ledger') !== false || stripos($l, 'profit') !== false || stripos($l, 'statement') !== false
+        || stripos($l, 'summ') !== false || stripos($l, 'record') !== false) {
+        $arr[$id]['parent_id'] = 'Reports';
+        $szGroupedIds[] = $id;
+    }
+}
+
+foreach ($arr as $id => $d) {
+    if ($d['parent_id'] != 0) continue;
+    foreach ($szGroupDefs as $gname => $needles) {
+        foreach ($needles as $needle => $label) {
+            if (stripos($d['menu_link'], $needle) !== false) {
+                $arr[$id]['parent_id'] = $gname;
+                if ($label !== null) { $arr[$id]['menu'] = $label; }
+                $szGroupedIds[] = $id;
+                break 2;
+            }
         }
     }
 }
-if ($szHasGroup) {
-    $arr[$szGroupId] = array(
-        'menu' => 'Add New',
-        'parent_id' => 0,
-        'menu_link' => '#',
-        'color' => 'white'
-    );
+
+// create a parent row for every group that ended up with children
+$szGroupOrder = array('Add New', 'Purchase', 'Sales', 'Reports', 'Settings');
+foreach ($szGroupOrder as $g) {
+    $has = false;
+    foreach ($arr as $d) { if ($d['parent_id'] === $g) { $has = true; break; } }
+    if ($has) {
+        $arr[$g] = array('menu' => $g, 'parent_id' => 0, 'menu_link' => '#', 'color' => 'white');
+    }
 }
+
+// menu order: keep the original top-level order, but where the first grouped
+// item appeared, the group parents are emitted instead - so Dashboard stays
+// first and the groups appear where the operations used to be
+$szGroupKeys = array('Add New', 'Purchase', 'Sales', 'Reports', 'Settings');
+$szOrdered = array();
+$szGroupsEmitted = false;
+foreach ($szTopOrder as $id) {
+    if (in_array($id, $szGroupedIds, true)) {
+        if (!$szGroupsEmitted) {
+            foreach ($szGroupOrder as $g) { if (isset($arr[$g])) { $szOrdered[$g] = $arr[$g]; } }
+            $szGroupsEmitted = true;
+        }
+        continue;
+    }
+    if (isset($arr[$id])) { $szOrdered[$id] = $arr[$id]; }
+}
+if (!$szGroupsEmitted) {
+    foreach ($szGroupOrder as $g) { if (isset($arr[$g])) { $szOrdered[$g] = $arr[$g]; } }
+}
+foreach ($arr as $id => $d) {
+    if ($d['parent_id'] != 0) { $szOrdered[$id] = $d; }
+}
+$arr = $szOrdered;
 
 
 $html = '';
