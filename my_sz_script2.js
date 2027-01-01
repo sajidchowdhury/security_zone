@@ -8,7 +8,7 @@ $(document).ajaxError(function(event, jqXHR) {
     $("input[type='button'], button").removeAttr("disabled");
     var msg = 'Request failed';
     if (jqXHR && jqXHR.status) { msg += ' (HTTP ' + jqXHR.status + ')'; }
-    alert(msg + '. Please try again. If the problem continues, contact support.');
+    szToast(msg + '. Please try again. If the problem continues, contact support.');
 });
 
 function getNum(val) {
@@ -224,12 +224,12 @@ function purchase_return_report(Details){
   var related_id = $('#'+report_wise_code).val();
 
   if(report_wise_code == undefined){
-  alert('Please select report type');
+  szToast('Please select report type');
   return false ;
   }
 
     if(related_id == ''){
-  alert('Please select supplier');
+  szToast('Please select supplier');
   return false ;
   }
 
@@ -325,7 +325,7 @@ function update_return_fg_local_purches(){
 
 
     if (total_item ==  0) {
-    alert("No Item Added");
+    szToast("No Item Added");
     return false;
     }
     for (var no = 1; no <= total_item; no++) {
@@ -333,13 +333,13 @@ function update_return_fg_local_purches(){
 
 
       if ($.trim($('#return_now' + no).val()).length == 0) {
-        alert("Return QTY is 0");
+        szToast("Return QTY is 0");
         $('#return_now' + no).focus();
         return false;
       }
 
       if(  Number($.trim($('#return_now' + no).val()))  >  Number($.trim($('#actual_quantity' + no).val()))  ) {
-        alert("Return Qty can not more then Ordr Qty");
+        szToast("Return Qty can not more then Ordr Qty");
         $('#return_now' + no).focus();
         return false;
     }
@@ -366,8 +366,8 @@ function update_return_fg_local_purches(){
     cache: false,
     success: function(dataResult){
 
-    alert(dataResult);
-    location.reload();
+    szToast(dataResult);
+    setTimeout(function(){ location.reload(); }, 900);
 
     }
   });
@@ -401,7 +401,7 @@ function update_return_fg_local_purches(){
        },
       success:function(html) {
 
-  alert(html);
+  szToast(html);
   find_warranty_details('Warranty Check');
 
   }
@@ -425,7 +425,7 @@ function savesupplierReturnNewProduct(){
 
 
     if (serial_no_new == '') {
-      alert("Serial no cant empty");
+      szToast("Serial no cant empty");
       $('#serial_no_new').focus();
       return false;
   }
@@ -449,7 +449,7 @@ function savesupplierReturnNewProduct(){
        },
       success:function(html) {
 
-  alert(html);
+  szToast(html);
   find_warranty_details('Warranty Check');
 
   }
@@ -488,7 +488,7 @@ function savesupplierReturnNewProduct(){
        },
       success:function(html) {
 
-  alert(html);
+  szToast(html);
   find_warranty_details('Warranty Check');
 
   }
@@ -515,7 +515,7 @@ function savesupplierReturnNewProduct(){
 
     var serial_no = $('#serial_no').val();
 
-    if(serial_no === '' ){ document.getElementById('invoice_load').innerHTML = ''; alert('Plsease write serial no'); return false;   }
+    if(serial_no === '' ){ document.getElementById('invoice_load').innerHTML = ''; szToast('Plsease write serial no'); return false;   }
 
 
     $.ajax({
@@ -542,7 +542,7 @@ function find_purchase_invoice_by_no(){
 
     var INVOICENO = $('#invoice_no').val();
 
-    if(INVOICENO === '' ){ alert('Plsease write invoice no'); return false; }
+    if(INVOICENO === '' ){ szToast('Plsease write invoice no'); return false; }
 
     $.ajax({
       url: "function_tem.php",
@@ -567,7 +567,7 @@ function find_purchase_invoice_by_no(){
 
     var related_id = $('#'+get_related_id).val();
 
-    if(related_id == '' ){ alert('can not find data for empty data'); return false;}
+    if(related_id == '' ){ szToast('can not find data for empty data'); return false;}
 
     $('#exampleModalCenter').modal('show')
     document.getElementById('#exampleModalCenter')
@@ -767,7 +767,7 @@ $('#create_ac_head').on('click', function() {
         var account_head = '';
         var account_type = 'All';
 
-        if (ladger_head ==  '') {alert("New Ladger Empty"); $('#ladger_head').focus(); return false; }
+        if (ladger_head ==  '') {szToast("New Ladger Empty"); $('#ladger_head').focus(); return false; }
 
     }else{
         var parent_id = $('#parent_id').val();
@@ -775,8 +775,8 @@ $('#create_ac_head').on('click', function() {
         var account_head = $('#account_head').val();
         var account_type = $('#account_type').val();
 
-        if (parent_id ==  '') {alert("Ledger Head Empty"); $('#parent_id').focus(); return false; }
-        if (account_head ==  '') {alert("AC Head is Empty"); $('#account_head').focus(); return false; }
+        if (parent_id ==  '') {szToast("Ledger Head Empty"); $('#parent_id').focus(); return false; }
+        if (account_head ==  '') {szToast("AC Head is Empty"); $('#account_head').focus(); return false; }
 
     }
 
@@ -798,8 +798,8 @@ $('#create_ac_head').on('click', function() {
   cache: false,
   success: function(dataResult){
 
-  alert(dataResult);
-  location.reload();
+  szToast(dataResult);
+  setTimeout(function(){ location.reload(); }, 900);
 
 
   }
@@ -823,13 +823,13 @@ $('#create_ac_head').on('click', function() {
 
 
 
-        if (transection_to ==  '') {alert("Select Transection To"); $('#transection_to').focus(); return false; }
-        if (transection_to_id ==  '') {alert("Select Transection To"); $('#transection_to_id').focus(); return false; }
-        if (transection_head_id ==  '') {alert("Select Head"); $('#transection_head_id').focus(); return false; }
-        if (transection_by ==  '') {alert("Select Transection BY"); $('#transection_by').focus(); return false; }
+        if (transection_to ==  '') {szToast("Select Transection To"); $('#transection_to').focus(); return false; }
+        if (transection_to_id ==  '') {szToast("Select Transection To"); $('#transection_to_id').focus(); return false; }
+        if (transection_head_id ==  '') {szToast("Select Head"); $('#transection_head_id').focus(); return false; }
+        if (transection_by ==  '') {szToast("Select Transection BY"); $('#transection_by').focus(); return false; }
 
-        if (amount ==  '') {alert("Amount is empty"); $('#amount').focus(); return false; }
-        if (amount < 0) {alert("Amount can not nagative"); $('#amount').focus(); return false; }
+        if (amount ==  '') {szToast("Amount is empty"); $('#amount').focus(); return false; }
+        if (amount < 0) {szToast("Amount can not nagative"); $('#amount').focus(); return false; }
 
         $.ajax({
           url: "form_action.php",
@@ -851,8 +851,8 @@ $('#create_ac_head').on('click', function() {
           cache: false,
           success: function(dataResult){
 
-          alert(dataResult);
-          location.reload();
+          szToast(dataResult);
+          setTimeout(function(){ location.reload(); }, 900);
 
 
           }
@@ -906,11 +906,11 @@ $('#create_bank').on('click', function() {
     var status = $('#status').val();
 
 
-      if (bank_name ==  '') {alert("Bank Name is Empty"); $('#bank_name').focus(); return false; }
-      if (brunch_name ==  '') {alert("Brunch Name Empty"); $('#brunch_name').focus(); return false; }
-      if (account_number ==  '') {alert("A/c Number Empty"); $('#account_number').focus(); return false; }
+      if (bank_name ==  '') {szToast("Bank Name is Empty"); $('#bank_name').focus(); return false; }
+      if (brunch_name ==  '') {szToast("Brunch Name Empty"); $('#brunch_name').focus(); return false; }
+      if (account_number ==  '') {szToast("A/c Number Empty"); $('#account_number').focus(); return false; }
 
-      if (account_name ==  '') {alert("A/C Name empty"); $('#account_name').focus(); return false; }
+      if (account_name ==  '') {szToast("A/C Name empty"); $('#account_name').focus(); return false; }
 
 
 $.ajax({
@@ -929,8 +929,8 @@ data: {
 cache: false,
 success: function(dataResult){
 
-  alert(dataResult);
-location.reload();
+  szToast(dataResult);
+setTimeout(function(){ location.reload(); }, 900);
 
 
 }
@@ -952,8 +952,8 @@ location.reload();
     var status = $('#status').val();
 
 
-      if (mobile_bank_name ==  '') {alert("Bank Name is Empty"); $('#mobile_bank_name').focus(); return false; }
-      if (mobile_number ==  '') {alert("Number Empty"); $('#mobile_number').focus(); return false; }
+      if (mobile_bank_name ==  '') {szToast("Bank Name is Empty"); $('#mobile_bank_name').focus(); return false; }
+      if (mobile_number ==  '') {szToast("Number Empty"); $('#mobile_number').focus(); return false; }
 
 
 $.ajax({
@@ -970,8 +970,8 @@ data: {
 cache: false,
 success: function(dataResult){
 
-  alert(dataResult);
-location.reload();
+  szToast(dataResult);
+setTimeout(function(){ location.reload(); }, 900);
 
 
 }
@@ -1006,10 +1006,10 @@ function add_cart_sale(){
     var product_id = $('#product_id').val();
 
 
-    if(search_serial_no == '' ){ alert('serial no cant empty'); return false;  }
-    if(quantity == 0.00  ){alert('quantity cant zero'); return false; }
-    if(sales_price == 0.00  ){alert('sales price cant zero'); return false; }
-    if(+quantity >  +stock_in_pcs  ){alert('Not in stock'); return false; }
+    if(search_serial_no == '' ){ szToast('serial no cant empty'); return false;  }
+    if(quantity == 0.00  ){szToast('quantity cant zero'); return false; }
+    if(sales_price == 0.00  ){szToast('sales price cant zero'); return false; }
+    if(+quantity >  +stock_in_pcs  ){szToast('Not in stock'); return false; }
     $("#add_cart_sale").attr("disabled", "disabled");
 
     $.ajax({
@@ -1093,7 +1093,7 @@ function getserialDetails(FIELD){
 
         },
         error: function(xhr, ajaxOptions, thrownError) {
-            alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+            szToast(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
         }
     });
 
@@ -1372,9 +1372,9 @@ function DatewiseDashbord(LIMIT){
       var code = $('#code').val();
 
 
-      if (transection_to_id ==  '') {alert("Select Transection To"); $('#transection_to_id').focus(); return false; }
-      if (transection_head_id ==  '') {alert("Select Head"); $('#transection_head_id').focus(); return false; }
-      if (transection_by ==  '') {alert("Select Transection BY"); $('#transection_by').focus(); return false; }
+      if (transection_to_id ==  '') {szToast("Select Transection To"); $('#transection_to_id').focus(); return false; }
+      if (transection_head_id ==  '') {szToast("Select Head"); $('#transection_head_id').focus(); return false; }
+      if (transection_by ==  '') {szToast("Select Transection BY"); $('#transection_by').focus(); return false; }
 
 
 
@@ -1400,8 +1400,8 @@ function DatewiseDashbord(LIMIT){
         cache: false,
         success: function(dataResult){
 
-        alert(dataResult);
-        location.reload();
+        szToast(dataResult);
+        setTimeout(function(){ location.reload(); }, 900);
 
 
         }
@@ -1430,12 +1430,12 @@ function DatewiseDashbord(LIMIT){
       var code = $('#code').val();
 
 
-      if (transection_to_id ==  '') {alert("Select Transection To"); $('#transection_to_id').focus(); return false; }
-      if (transection_head_id ==  '') {alert("Select Head"); $('#transection_head_id').focus(); return false; }
-      if (transection_by ==  '') {alert("Select Transection BY"); $('#transection_by').focus(); return false; }
+      if (transection_to_id ==  '') {szToast("Select Transection To"); $('#transection_to_id').focus(); return false; }
+      if (transection_head_id ==  '') {szToast("Select Head"); $('#transection_head_id').focus(); return false; }
+      if (transection_by ==  '') {szToast("Select Transection BY"); $('#transection_by').focus(); return false; }
 
-      if (amount ==  '') {alert("Amount is empty"); $('#amount').focus(); return false; }
-      if (amount < 0) {alert("Amount can not nagative"); $('#amount').focus(); return false; }
+      if (amount ==  '') {szToast("Amount is empty"); $('#amount').focus(); return false; }
+      if (amount < 0) {szToast("Amount can not nagative"); $('#amount').focus(); return false; }
 
       $.ajax({
         url: "form_action.php",
@@ -1459,8 +1459,8 @@ function DatewiseDashbord(LIMIT){
         cache: false,
         success: function(dataResult){
 
-        alert(dataResult);
-        location.reload();
+        szToast(dataResult);
+        setTimeout(function(){ location.reload(); }, 900);
 
 
         }
@@ -1488,9 +1488,9 @@ $('#final_local_purches').on('click', function() {
     var pay_supplier = getNum($('#pay_supplier_now').val());
 
 
-    if(supplier_id == '' ){ alert('Select a Supplier'); return false ; }else{}
-    if(count_cart == 0  ){ alert('No Item Added'); return false ; }else{}
-    if(supplier_bill_no == '' ){ alert('Bill no is empty'); return false ; }else{}
+    if(supplier_id == '' ){ szToast('Select a Supplier'); return false ; }else{}
+    if(count_cart == 0  ){ szToast('No Item Added'); return false ; }else{}
+    if(supplier_bill_no == '' ){ szToast('Bill no is empty'); return false ; }else{}
 
        $("#final_local_purches").attr("disabled", "disabled");
        $("#add_local_purches").attr("disabled", "disabled");
@@ -1514,12 +1514,14 @@ $('#final_local_purches').on('click', function() {
           cache: false,
           success: function(dataResult){
 
-             alert(dataResult.mess);
+             szToast(dataResult.mess);
              $("#final_local_purches").removeAttr("disabled");
              $("#add_local_purches").removeAttr("disabled");
             if(dataResult.mess == 'Insert Success'){
-                window.open("purchase_invoice_copy.php?id=" +dataResult.last_id );
-                window.location.replace("sales/Local-Purchase/New");
+                setTimeout(function(){
+                    window.open("purchase_invoice_copy.php?id=" +dataResult.last_id );
+                    window.location.replace("sales/Local-Purchase/New");
+                }, 900);
             }
 
 
@@ -1538,7 +1540,7 @@ function updateCartData(){
   var total_item = $('#count_cart').val();
   var sales_invoice_id = $('#sales_invoice_id').val();
 
-  if (total_item ==  0) { alert("No Item Added"); return false; }
+  if (total_item ==  0) { szToast("No Item Added"); return false; }
 
   for (var i = 1; i <= total_item; i++) {
     var element2 = {};
@@ -1547,7 +1549,7 @@ function updateCartData(){
     var salesPrice = getNum($('#salesPrice' + [i]).val());
 
        if (salesPrice < 0  ) {
-      alert('cant not nagative');
+      szToast('cant not nagative');
       return false;
   }
 
@@ -1568,7 +1570,7 @@ $.ajax({
   cache: false,
   success: function(dataResult){
 
-  alert(dataResult);
+  szToast(dataResult);
   $("#refresh_cart").load('cart_sales_entry.php?related_id='+sales_invoice_id );
 
   }
@@ -1610,13 +1612,13 @@ $('#add_local_purches').on('click', function() {
     var quantity = getNum($('#quantity').val());
 
 
-    if(product_id == '' ){ alert('Product cant blank');return false;}else{}
-    if(quantity == '' ){ alert('Quantity cant blank');return false;}else{}
-    if(serial_no == '' ){ alert('Serial cant blank');return false;}else{}
+    if(product_id == '' ){ szToast('Product cant blank');return false;}else{}
+    if(quantity == '' ){ szToast('Quantity cant blank');return false;}else{}
+    if(serial_no == '' ){ szToast('Serial cant blank');return false;}else{}
 
-    if(purches_price == '' ){ alert('Purchase Price cant blank');return false;}else{}
+    if(purches_price == '' ){ szToast('Purchase Price cant blank');return false;}else{}
 
-    if(sales_price == '' ){ alert('Sales Price cant blank');return false;}else{}
+    if(sales_price == '' ){ szToast('Sales Price cant blank');return false;}else{}
 
     $("#add_local_purches").attr("disabled", "disabled");
 
@@ -1775,7 +1777,7 @@ $('#save_supplier').on('click', function() {
       });
       }
       else{
-        alert('Please fill all the field !');
+        szToast('Please fill all the field !');
         $("#save_supplier").removeAttr("disabled");
       }
 
@@ -1863,16 +1865,18 @@ $("#save_customer").attr("disabled", "disabled");
         dataType: 'json',
         success: function(dataResult){
 
-            alert(dataResult.mess);
+            szToast(dataResult.mess);
             $("#add_cart_writeoff").removeAttr("disabled");
             $("#final_writeoff").removeAttr("disabled");
-           window.open("purchase_invoice_copy.php?id=" +dataResult.last_id );
-           location.reload();
+           setTimeout(function(){
+               window.open("purchase_invoice_copy.php?id=" +dataResult.last_id );
+               location.reload();
+           }, 900);
         }
       });
       }
       else{
-        alert('No product added');
+        szToast('No product added');
         $("#final_writeoff").removeAttr("disabled");
       }
     });
@@ -1895,19 +1899,19 @@ $("#save_customer").attr("disabled", "disabled");
 
         var related_sales_id = $('#related_sales_id').val();
 
-        if(count_cart == 0 || count_cart < 0  ){ alert('cart is empty'); return false;  }
-        if(invoice_date == '' ){alert('Date is empty'); return false; }
+        if(count_cart == 0 || count_cart < 0  ){ szToast('cart is empty'); return false;  }
+        if(invoice_date == '' ){szToast('Date is empty'); return false; }
 
         if($('#customer_id').is(':disabled')){
 
-            if(new_customerName == '' ){alert('Customer Name cant empty'); return false; }
-            if(mobile == '' ){alert('Mobile cant empty'); return false; }
-            if(address == '' ){alert('Address cant empty'); return false; }
+            if(new_customerName == '' ){szToast('Customer Name cant empty'); return false; }
+            if(mobile == '' ){szToast('Mobile cant empty'); return false; }
+            if(address == '' ){szToast('Address cant empty'); return false; }
 
             var is_it_new_customer = 'YES';
 
         }else{
-            if(customer_id == '' ){alert('Select a Customer'); return false; }
+            if(customer_id == '' ){szToast('Select a Customer'); return false; }
             var is_it_new_customer = 'NO';
         }
 
@@ -1996,7 +2000,7 @@ $("#save_customer").attr("disabled", "disabled");
       });
       }
       else{
-        alert('Please fill all the field !');
+        szToast('Please fill all the field !');
         $("#add_cart_writeoff").removeAttr("disabled");
       }
     });
@@ -2101,14 +2105,14 @@ $('#save_product').on('click', function() {
           },
           cache: false,
           success: function(dataResult){
-             alert('Product Saved');
-             window.location.replace("Setup/Product-Setup/New");
+             szToast('Product Saved');
+             setTimeout(function(){ window.location.replace("Setup/Product-Setup/New"); }, 900);
 
           }
         });
         }
         else{
-          alert('Please fill all the field !');
+          szToast('Please fill all the field !');
           $("#save_product").removeAttr("disabled");
         }
       });
@@ -2177,21 +2181,21 @@ $('#save_employee_data').on('click', function() {
     var conf_d = $('#conf_d').val();
     var generate_salary_sheet = $('#generate_salary_sheet').val();
 
-    if( name == ""){ alert('Name cant not empty'); return false ;}
-    if( joining_department == ""){ alert('joining department cant not empty'); return false ;}
-    if( present_department == ""){ alert('Present department cant not empty'); return false ;}
-    if( mob_no == ""){ alert('Mobile cant not empty'); return false ;}
-    if( joining_designation == ""){ alert('joining designation cant not empty'); return false ;}
-    if( designation == ""){ alert('Present designation cant not empty'); return false ;}
-    if( nid == ""){ alert('NID cant not empty'); return false ;}
-    if( emergency_contact == ""){ alert('emergency contact cant not empty'); return false ;}
-    if( medical == ""){ alert('medical cant not empty'); return false ;}
-    if( house_rent == ""){ alert('House Rent cant not empty'); return false ;}
-    if( basic == ""){ alert('night hold cant not empty'); return false ;}
-    if( ta == ""){ alert('T.A cant not empty'); return false ;}
-    if( da == ""){ alert('D.A cant not empty'); return false ;}
-    if( joining_salary == ""){ alert('joining salary cant not empty'); return false ;}
-    if( present_salary == ""){ alert('present salary cant not empty'); return false ;}
+    if( name == ""){ szToast('Name cant not empty'); return false ;}
+    if( joining_department == ""){ szToast('joining department cant not empty'); return false ;}
+    if( present_department == ""){ szToast('Present department cant not empty'); return false ;}
+    if( mob_no == ""){ szToast('Mobile cant not empty'); return false ;}
+    if( joining_designation == ""){ szToast('joining designation cant not empty'); return false ;}
+    if( designation == ""){ szToast('Present designation cant not empty'); return false ;}
+    if( nid == ""){ szToast('NID cant not empty'); return false ;}
+    if( emergency_contact == ""){ szToast('emergency contact cant not empty'); return false ;}
+    if( medical == ""){ szToast('medical cant not empty'); return false ;}
+    if( house_rent == ""){ szToast('House Rent cant not empty'); return false ;}
+    if( basic == ""){ szToast('night hold cant not empty'); return false ;}
+    if( ta == ""){ szToast('T.A cant not empty'); return false ;}
+    if( da == ""){ szToast('D.A cant not empty'); return false ;}
+    if( joining_salary == ""){ szToast('joining salary cant not empty'); return false ;}
+    if( present_salary == ""){ szToast('present salary cant not empty'); return false ;}
 
 
 
@@ -2242,10 +2246,10 @@ $('#save_employee_data').on('click', function() {
                 },
                 cache: false,
                 success: function(dataResult){
-                  alert(dataResult);
+                  szToast(dataResult);
                     $("#save_employee_data").removeAttr("disabled");
 
-                  window.location.replace("HRM/Employee-Profile/New");
+                  setTimeout(function(){ window.location.replace("HRM/Employee-Profile/New"); }, 900);
 
 
 
@@ -2282,8 +2286,8 @@ function block_user(ADMINID){
       },
       cache: false,
       success: function(html){
-        alert(html);
-        location.reload();
+        szToast(html);
+        setTimeout(function(){ location.reload(); }, 900);
       }
 
     });
@@ -2314,8 +2318,8 @@ function give_access(MENU_ID){
         },
         cache: false,
         success: function(dataResult){
-          alert(dataResult);
-          window.location.replace("Setup/User-Management/" + employee_id );
+          szToast(dataResult);
+          setTimeout(function(){ window.location.replace("Setup/User-Management/" + employee_id ); }, 900);
 
         }
 
@@ -2358,21 +2362,21 @@ $('#create_user').on('click', function() {
         success: function(dataResult){
             $("#create_user").removeAttr("disabled");
             if(dataResult == '1'){
-                alert('User Create Success');
-                window.location.replace("Setup/User-Management/" + employee_id );
+                szToast('User Create Success');
+                setTimeout(function(){ window.location.replace("Setup/User-Management/" + employee_id ); }, 900);
 
             }else if(dataResult == '2'){
-              alert('User Update Success');
-              window.location.replace("Setup/User-Management/" + employee_id );
+              szToast('User Update Success');
+              setTimeout(function(){ window.location.replace("Setup/User-Management/" + employee_id ); }, 900);
             }else{
-  alert(dataResult);
+  szToast(dataResult);
             }
 
         }
       });
       }
       else{
-        alert('Please fill all the field !');
+        szToast('Please fill all the field !');
         $("#create_user").removeAttr("disabled");
 
       }
