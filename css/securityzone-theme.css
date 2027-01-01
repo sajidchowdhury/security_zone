@@ -730,3 +730,15 @@ blockquote { border-left-color: var(--sz-border); color: var(--sz-muted); }
 .x-navigation.x-navigation-horizontal .sz-theme-item #sz-theme-toggle .fa { font-size: 15px; margin: 0; }
 /* icon-only: the label span is hidden (title attribute carries the text) */
 .x-navigation.x-navigation-horizontal .sz-theme-item #sz-theme-toggle span:not(.fa):not([aria-hidden]) { display: none; }
+
+/* top bar sits flush with the top of the screen and the sidebar - the
+   breadcrumb wrapper around it added white padding on all sides */
+#load_breadcrumb {
+  padding: 0;
+  margin: 0;
+  background: var(--sz-topbar);
+  border: 0;
+  border-radius: 0;
+  min-height: 0;
+  box-shadow: none;
+}

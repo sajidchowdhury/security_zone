@@ -115,17 +115,56 @@ $szGroupDefs = array(
 );
 
 // Reports first: everything that opens the report module or is a report
-// (Dashboard is explicitly excluded and stays top-level)
+// (Dashboard is explicitly excluded and stays top-level). The "All Report"
+// page is hidden - All-Report.php is an empty file; the group below lists
+// every report directly instead.
 $szGroupedIds = array();
 foreach ($arr as $id => $d) {
     if ($d['parent_id'] != 0) continue;
     $l = strtolower($d['menu_link'] . ' ' . $d['menu']);
     if (stripos($l, 'dashboard') !== false) continue;
+    if (stripos($d['menu_link'], 'all-report') !== false || stripos($l, 'all report') !== false) {
+        $arr[$id]['parent_id'] = 'sz-hidden';
+        continue;
+    }
     if (stripos($d['menu_link'], 'report/') === 0 || stripos($l, 'report') !== false || stripos($l, 'due') !== false
         || stripos($l, 'ledger') !== false || stripos($l, 'profit') !== false || stripos($l, 'statement') !== false
         || stripos($l, 'summ') !== false || stripos($l, 'record') !== false) {
         $arr[$id]['parent_id'] = 'Reports';
         $szGroupedIds[] = $id;
+    }
+}
+
+// every report page directly under the Reports group, so no "All Reports"
+// hop is needed. Shown to admins, or to users who can see at least one
+// report item their menu grants them.
+$szReportPages = array(
+    'Report/FG-Stock-Report/New'                  => 'FG Stock Report',
+    'Report/FG-Purchase-Record-Report/New'        => 'Purchase Details',
+    'Report/FG-Purchase-Return-Record-Report/New' => 'Purchase Return Record',
+    'Report/Sales-Record-Report/New'              => 'Sales Record',
+    'Report/Sales-Profit-Loss/New'                => 'Sales Profit',
+    'Report/Profit-Loss-Report/New'               => 'Profit & Loss',
+    'Report/Customer-Due-Report/New'              => 'Customer Due',
+    'Report/Supplier-Due-Report/New'              => 'Supplier Due',
+    'Report/Ledger-Statement-Report/New'          => 'Ledger Statement',
+    'Report/Balance-Summery-Report/New'           => 'Balance Summary',
+    'Report/Cash-Statement-Report/New'            => 'Cash Statement',
+);
+$szReportsAllowed = ($_SESSION['USER_TYPE'] ?? '') === 'Admin';
+if (!$szReportsAllowed) {
+    foreach ($arr as $d) { if ($d['parent_id'] === 'Reports') { $szReportsAllowed = true; break; } }
+}
+if ($szReportsAllowed) {
+    $i = 0;
+    foreach ($szReportPages as $link => $label) {
+        // skip links that already exist as real menu items under Reports
+        $dupe = false;
+        foreach ($arr as $d) {
+            if ($d['parent_id'] === 'Reports' && strcasecmp($d['menu_link'], $link) === 0) { $dupe = true; break; }
+        }
+        if ($dupe) continue;
+        $arr['rp' . (++$i)] = array('menu' => $label, 'parent_id' => 'Reports', 'menu_link' => $link, 'color' => 'white');
     }
 }
 
@@ -192,8 +231,8 @@ function szMenuIcon($link, $name){
     if (strpos($l, "customer") !== false)              return "fa-users";
     if (strpos($l, "product") !== false || strpos($l, "item") !== false || strpos($l, "recipe") !== false) return "fa-cubes";
     if (strpos($l, "stock") !== false || strpos($l, "inventory") !== false || strpos($l, "opening") !== false || strpos($l, "writeoff") !== false) return "fa-archive";
-    if (strpos($l, "user") !== false || strpos($l, "block") !== false || strpos($l, "permission") !== false || strpos($l, "activity") !== false) return "fa-user-circle";
-    if (strpos($l, "employee") !== false || strpos($l, "hrm") !== false || strpos($l, "salary") !== false || strpos($l, "profile") !== false || strpos($l, "attendance") !== false) return "fa-id-badge";
+    if (strpos($l, "user") !== false || strpos($l, "block") !== false || strpos($l, "permission") !== false || strpos($l, "activity") !== false) return "fa-user";
+    if (strpos($l, "employee") !== false || strpos($l, "hrm") !== false || strpos($l, "salary") !== false || strpos($l, "profile") !== false || strpos($l, "attendance") !== false) return "fa-briefcase";
     if (strpos($l, "bank") !== false || strpos($l, "mobile") !== false || strpos($l, "cash") !== false || strpos($l, "account") !== false || strpos($l, "head") !== false) return "fa-university";
     if (strpos($l, "report") !== false || strpos($l, "ledger") !== false || strpos($l, "due") !== false || strpos($l, "profit") !== false || strpos($l, "summery") !== false || strpos($l, "summary") !== false || strpos($l, "record") !== false || strpos($l, "transaction") !== false) return "fa-bar-chart";
     if (strpos($l, "purchase") !== false)              return "fa-shopping-cart";
