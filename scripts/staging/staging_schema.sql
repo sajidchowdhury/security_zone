@@ -103,6 +103,7 @@ CREATE TABLE IF NOT EXISTS setup_employee (
   house_rent DECIMAL(14,2) NULL, medical DECIMAL(14,2) NULL, da DECIMAL(14,2) NULL,
   basic DECIMAL(14,2) NULL, over_time_bill DECIMAL(14,2) NULL,
   birth_date DATE NULL, join_d DATE NULL, po_office VARCHAR(150) NULL,
+  mob_bill DECIMAL(14,2) NULL, other_allowance DECIMAL(14,2) NULL,
   status VARCHAR(20) NULL DEFAULT 'Done',
   date DATE NULL, time VARCHAR(20) NULL, poster VARCHAR(255) NULL, lastupdate VARCHAR(255) NULL
 );

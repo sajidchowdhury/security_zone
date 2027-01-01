@@ -1,0 +1,599 @@
+/* ==========================================================================
+   SecurityZone theme — Phase 1 (presentation only)
+   --------------------------------------------------------------------------
+   Loaded after theme-default.css and securityzone-modern.css. It reuses the
+   --sz-* design tokens defined there (so the light/dark toggle keeps working)
+   and unifies components that the earlier modernisation only covered per
+   module. No markup, PHP or JavaScript is changed by this file.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Design tokens
+   -------------------------------------------------------------------------- */
+:root {
+  --sz-bg: #f3f6fb;
+  --sz-surface: #ffffff;
+  --sz-soft: #f6f8fc;
+  --sz-text: #172033;
+  --sz-muted: #64748b;
+  --sz-border: #e3e8f0;
+  --sz-primary: #2563eb;
+  --sz-primary-dark: #1d4ed8;
+  --sz-success: #16a34a;
+  --sz-success-dark: #15803d;
+  --sz-warning: #d97706;
+  --sz-warning-dark: #b45309;
+  --sz-danger: #dc2626;
+  --sz-danger-dark: #b91c1c;
+  --sz-sidebar: #142238;
+  --sz-sidebar-text: #cdd8e6;
+  --sz-topbar: #0c192b;
+  --sz-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .06);
+  --sz-shadow-hover: 0 4px 6px rgba(15, 23, 42, .05), 0 14px 30px rgba(15, 23, 42, .10);
+  --sz-radius: 12px;
+  --sz-radius-sm: 8px;
+  --sz-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Open Sans", sans-serif;
+  --sz-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+:root[data-sz-theme="dark"] {
+  --sz-bg: #101a29;
+  --sz-surface: #192638;
+  --sz-soft: #202f43;
+  --sz-text: #e8eef7;
+  --sz-muted: #a5b2c4;
+  --sz-border: #304158;
+  --sz-primary: #82adff;
+  --sz-primary-dark: #a7c4ff;
+  --sz-success: #4ade80;
+  --sz-success-dark: #86efac;
+  --sz-warning: #fbbf24;
+  --sz-warning-dark: #fcd34d;
+  --sz-danger: #f87171;
+  --sz-danger-dark: #fca5a5;
+  --sz-sidebar: #091524;
+  --sz-sidebar-text: #cdd8e6;
+  --sz-topbar: #060f1a;
+  --sz-shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 8px 24px rgba(0, 0, 0, .22);
+  --sz-shadow-hover: 0 4px 6px rgba(0, 0, 0, .25), 0 14px 30px rgba(0, 0, 0, .3);
+}
+
+/* --------------------------------------------------------------------------
+   2. Base & typography
+   -------------------------------------------------------------------------- */
+html body,
+.page-container,
+.page-content,
+.page-content-wrap {
+  background: var(--sz-bg);
+  color: var(--sz-text);
+  font-family: var(--sz-font);
+  font-size: 13.5px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.page-content { min-height: 100vh; }
+/* the template paints a texture on html/body and .page-container .page-content
+   with higher specificity than the earlier override - remove it here */
+html body { background: var(--sz-bg); background-image: none; }
+.page-container .page-content { background: var(--sz-bg); background-image: none; }
+.x-navigation .profile-data-name {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: inline-block;
+  vertical-align: middle;
+}
+h1, h2, h3, h4, h5, h6,
+.panel-title,
+.modal-title { font-family: var(--sz-font); color: var(--sz-text); font-weight: 650; letter-spacing: -.1px; }
+h3, .panel-title { font-size: 14.5px; }
+small, .text-muted, .help-block { color: var(--sz-muted); }
+a { color: var(--sz-primary); }
+a:hover, a:focus { color: var(--sz-primary-dark); }
+code, kbd, pre { font-family: var(--sz-mono); }
+/* amounts line up in columns */
+.table td.num, .table td[class*="price"], .table td[class*="amount"],
+.table .text-info, .table .text-danger, .table .text-success { font-variant-numeric: tabular-nums; }
+
+/* --------------------------------------------------------------------------
+   3. Shell: sidebar, top bar, breadcrumb, container fix
+   -------------------------------------------------------------------------- */
+/* the template's logo rule is more specific than the one in securityzone-modern.css */
+.x-navigation > li.xn-logo > a:first-child,
+.x-navigation > li.xn-logo > a:first-child:hover,
+.x-navigation > li.xn-logo > a:first-child:focus {
+  background: var(--sz-topbar);
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: .5px;
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
+}
+.x-navigation li.xn-profile { border-bottom: 1px solid rgba(255, 255, 255, .06); }
+.x-navigation li > a {
+  color: var(--sz-sidebar-text) !important;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color .15s ease, color .15s ease;
+}
+.x-navigation li > a .fa { width: 18px; text-align: center; margin-right: 10px; opacity: .85; }
+.x-navigation li > a:hover .fa,
+.x-navigation li.active > a .fa { opacity: 1; }
+.x-navigation li.active > a {
+  background: rgba(255, 255, 255, .12) !important;
+  color: #fff !important;
+  box-shadow: inset 3px 0 0 var(--sz-primary);
+}
+.x-navigation li.xn-open > a,
+.x-navigation li.xn-open > ul {
+  background: rgba(0, 0, 0, .18);
+}
+.x-navigation ul li > a { padding-left: 52px; font-weight: 400; }
+
+/* horizontal top bar */
+.x-navigation.x-navigation-horizontal {
+  background: var(--sz-topbar);
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
+}
+.x-navigation.x-navigation-horizontal li > a,
+.x-navigation.x-navigation-horizontal li > a .fa { color: #cdd8e6 !important; }
+.x-navigation.x-navigation-horizontal li > a:hover { background: rgba(255, 255, 255, .08) !important; color: #fff !important; }
+.x-navigation .informer {
+  border-radius: 999px;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px var(--sz-topbar);
+}
+
+/* breadcrumb strip */
+#load_breadcrumb,
+.breadcrumb {
+  background: var(--sz-surface);
+  border: 1px solid var(--sz-border);
+  border-radius: var(--sz-radius-sm);
+  color: var(--sz-muted);
+  font-size: 12.5px;
+  padding: 11px 16px;
+}
+#load_breadcrumb { border: 0; border-radius: 0; border-bottom: 1px solid var(--sz-border); margin-bottom: 18px; }
+.breadcrumb > li + li:before { color: var(--sz-muted); opacity: .6; padding: 0 8px; }
+.breadcrumb > li:last-child,
+#load_breadcrumb .breadcrumb > li:last-child,
+.breadcrumb > .active { color: var(--sz-text) !important; font-weight: 600; }
+.breadcrumb li a { color: var(--sz-muted) !important; }
+
+/* report pages wrap their content in Bootstrap's fixed-width .container,
+   which cannot fit next to the 220px sidebar on laptops -> let it fill */
+.page-content .container,
+.page-content-wrap .container {
+  width: 100%;
+  max-width: 100%;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+.page-content-wrap { overflow-x: auto; }
+.page-content-wrap > .row { margin-left: -10px; margin-right: -10px; }
+.page-content-wrap > .row > [class*="col-"] { padding-left: 10px; padding-right: 10px; }
+
+/* --------------------------------------------------------------------------
+   4. Cards / panels / modals / wells
+   -------------------------------------------------------------------------- */
+.panel,
+.modal-content,
+.well {
+  background: var(--sz-surface);
+  color: var(--sz-text);
+  border: 1px solid var(--sz-border);
+  border-radius: var(--sz-radius);
+  box-shadow: var(--sz-shadow);
+}
+.panel { overflow: hidden; margin-bottom: 20px; }
+.panel-heading,
+.modal-header,
+.modal-footer {
+  background: var(--sz-soft);
+  color: var(--sz-text);
+  border-color: var(--sz-border);
+  padding: 14px 18px;
+}
+.panel-body { padding: 18px; color: var(--sz-text); }
+.panel-footer { background: var(--sz-soft); border-top: 1px solid var(--sz-border); padding: 12px 18px; }
+/* coloured panel tops from the template -> keep the accent as a thin bar */
+.panel-primary > .panel-heading,
+.panel-success > .panel-heading,
+.panel-info > .panel-heading,
+.panel-warning > .panel-heading,
+.panel-danger > .panel-heading {
+  border-top: 3px solid var(--sz-primary);
+  background: var(--sz-surface);
+}
+.panel-success > .panel-heading { border-top-color: var(--sz-success); }
+.panel-info > .panel-heading { border-top-color: var(--sz-primary); }
+.panel-warning > .panel-heading { border-top-color: var(--sz-warning); }
+.panel-danger > .panel-heading { border-top-color: var(--sz-danger); }
+.panel-default > .panel-heading { border-top: 0; }
+.panel-title-box h3 { font-size: 14.5px; }
+.modal-content { box-shadow: 0 20px 60px rgba(15, 23, 42, .25); }
+.modal-title { font-size: 15px; }
+.well { box-shadow: none; }
+
+/* --------------------------------------------------------------------------
+   5. Forms
+   -------------------------------------------------------------------------- */
+.form-control,
+input.form-control,
+select.form-control,
+textarea.form-control,
+.bootstrap-select > .dropdown-toggle.btn,
+.bootstrap-select .dropdown-toggle.btn {
+  min-height: 40px;
+  height: auto;
+  padding: 8px 12px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--sz-text);
+  background-color: var(--sz-surface);
+  border: 1px solid var(--sz-border);
+  border-radius: var(--sz-radius-sm);
+  box-shadow: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+select.form-control { padding-right: 30px; }
+.form-control:focus,
+.bootstrap-select.open > .dropdown-toggle.btn,
+.bootstrap-select > .dropdown-toggle.btn:focus {
+  border-color: var(--sz-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .18);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sz-primary) 18%, transparent);
+  background-color: var(--sz-surface);
+}
+.form-control::placeholder { color: var(--sz-muted); opacity: .8; }
+.form-control[readonly],
+.form-control[READONLY],
+input[readonly].form-control {
+  background-color: var(--sz-soft);
+  color: var(--sz-muted);
+  cursor: default;
+}
+.form-control[disabled],
+.form-control[disabled] fieldset { opacity: .65; cursor: not-allowed; }
+.has-error .form-control { border-color: var(--sz-danger); }
+.has-success .form-control { border-color: var(--sz-success); }
+.has-error .help-block,
+.help-block.text-danger { color: var(--sz-danger); font-weight: 500; }
+label,
+.control-label { font-weight: 600; color: var(--sz-text); }
+.form-group.required.control-label:after,
+.required.control-label:after { content: " *"; color: var(--sz-danger); font-weight: 700; }
+.input-group-addon {
+  background: var(--sz-soft);
+  border-color: var(--sz-border);
+  color: var(--sz-muted);
+  border-radius: var(--sz-radius-sm);
+  min-width: 40px;
+  line-height: 1.4;
+}
+.checkbox label, .radio label { font-weight: 400; }
+.help-block { font-size: 12.5px; margin-bottom: 6px; }
+
+/* Tables that are used as FORM LAYOUT (label cell + input cell). They are
+   marked .table-striped.table-bordered and contain controls directly in a cell.
+   Data tables (cart, lists) are not striped+bordered with controls and are
+   untouched. Browsers without :has() simply keep the previous look. */
+.table.table-striped.table-bordered:has(td > .form-control),
+.table.table-striped.table-bordered:has(td > select),
+.table.table-striped.table-bordered:has(td > .bootstrap-select) {
+  background: transparent;
+}
+.table.table-striped.table-bordered:has(td > .form-control) > tbody > tr:nth-of-type(odd),
+.table.table-striped.table-bordered:has(td > select) > tbody > tr:nth-of-type(odd),
+.table.table-striped.table-bordered:has(td > .bootstrap-select) > tbody > tr:nth-of-type(odd) {
+  background: transparent;
+}
+.table.table-striped.table-bordered:has(td > .form-control) > tbody > tr:nth-child(2n+1) > td,
+.table.table-striped.table-bordered:has(td > select) > tbody > tr:nth-child(2n+1) > td,
+.table.table-striped.table-bordered:has(td > .bootstrap-select) > tbody > tr:nth-child(2n+1) > td {
+  background-color: transparent;
+}
+.table.table-striped.table-bordered:has(td > .form-control) > tbody > tr > *,
+.table.table-striped.table-bordered:has(td > select) > tbody > tr > *,
+.table.table-striped.table-bordered:has(td > .bootstrap-select) > tbody > tr > * {
+  border-top: 1px solid var(--sz-border);
+  padding: 10px 14px;
+  vertical-align: middle;
+}
+.table.table-striped.table-bordered:has(td > .form-control) > tbody > tr > td:first-child,
+.table.table-striped.table-bordered:has(td > select) > tbody > tr > td:first-child,
+.table.table-striped.table-bordered:has(td > .bootstrap-select) > tbody > tr > td:first-child {
+  width: 1%;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--sz-text);
+  background: var(--sz-soft);
+}
+.table.table-striped.table-bordered:has(td > .form-control) > tbody > tr > td:last-child,
+.table.table-striped.table-bordered:has(td > select) > tbody > tr > td:last-child,
+.table.table-striped.table-bordered:has(td > .bootstrap-select) > tbody > tr > td:last-child { background: var(--sz-surface); }
+.table.table-hover.table-striped.table-bordered:has(td > .form-control) > tbody > tr:hover,
+.table.table-hover.table-striped.table-bordered:has(td > select) > tbody > tr:hover,
+.table.table-hover.table-striped.table-bordered:has(td > .bootstrap-select) > tbody > tr:hover { background: transparent; }
+/* layout tables directly inside a card body lose their own border (the card has one) */
+.panel-body > table.table-bordered:has(td > .form-control),
+.panel-body > table.table-bordered:has(td > select),
+.panel-body > table.table-bordered:has(td > .bootstrap-select) { border: 0; }
+
+/* --------------------------------------------------------------------------
+   6. Buttons
+   -------------------------------------------------------------------------- */
+.btn {
+  border-radius: var(--sz-radius-sm);
+  font-family: var(--sz-font);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 16px;
+  min-height: 38px;
+  line-height: 1.35;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .08);
+  transition: background-color .15s ease, border-color .15s ease, transform .1s ease, box-shadow .15s ease;
+  white-space: nowrap;
+}
+.btn:hover { box-shadow: 0 2px 6px rgba(15, 23, 42, .14); }
+.btn:active { transform: translateY(1px); box-shadow: none; }
+.btn:focus,
+.btn:focus-visible,
+.btn.focus { outline: 3px solid color-mix(in srgb, currentColor 30%, transparent); outline-offset: 2px; }
+.btn-sm, .btn-group-sm > .btn { padding: 5px 10px; min-height: 30px; font-size: 12px; }
+.btn-lg, .btn-group-lg > .btn { padding: 12px 20px; min-height: 46px; font-size: 14.5px; }
+.btn-xs { padding: 2px 7px; min-height: 24px; font-size: 11px; }
+.btn-default {
+  background: var(--sz-surface);
+  color: var(--sz-text);
+  border-color: var(--sz-border);
+}
+.btn-default:hover, .btn-default:focus, .btn-default:active,
+  .btn-default.active, .open > .dropdown-toggle.btn-default {
+  background: var(--sz-soft);
+  color: var(--sz-text);
+  border-color: #cfd8e6;
+}
+.btn-primary,
+.btn-info {
+  background: var(--sz-primary);
+  color: #fff;
+  border-color: var(--sz-primary);
+  text-shadow: none;
+}
+.btn-primary:hover, .btn-primary:focus, .btn-primary:active, .btn-primary.active,
+.btn-info:hover, .btn-info:focus, .btn-info:active, .btn-info.active,
+.open > .dropdown-toggle.btn-primary, .open > .dropdown-toggle.btn-info {
+  background: var(--sz-primary-dark);
+  border-color: var(--sz-primary-dark);
+  color: #fff;
+}
+.btn-success { background: var(--sz-success); border-color: var(--sz-success); color: #fff; text-shadow: none; }
+.btn-success:hover, .btn-success:focus, .btn-success:active, .btn-success.active,
+.open > .dropdown-toggle.btn-success { background: var(--sz-success-dark); border-color: var(--sz-success-dark); color: #fff; }
+.btn-warning { background: var(--sz-warning); border-color: var(--sz-warning); color: #fff; text-shadow: none; }
+.btn-warning:hover, .btn-warning:focus, .btn-warning:active, .btn-warning.active,
+.open > .dropdown-toggle.btn-warning { background: var(--sz-warning-dark); border-color: var(--sz-warning-dark); color: #fff; }
+.btn-danger { background: var(--sz-danger); border-color: var(--sz-danger); color: #fff; text-shadow: none; }
+.btn-danger:hover, .btn-danger:focus, .btn-danger:active, .btn-danger.active,
+.open > .dropdown-toggle.btn-danger { background: var(--sz-danger-dark); border-color: var(--sz-danger-dark); color: #fff; }
+.btn-link { box-shadow: none; min-height: 0; padding: 4px 8px; }
+.btn-rounded, .btn.btn-rounded { border-radius: 999px; }
+.btn .fa { margin-right: 4px; }
+.btn-block, .btn.block { display: block; width: 100%; }
+/* dark mode: solid fills with light text stay readable; text buttons need dark ink.
+   The buttons are <input> elements, and securityzone-modern.css paints every
+   `input` with the dark surface in dark mode (higher specificity), so the
+   variant backgrounds are restated here at matching specificity. */
+:root[data-sz-theme="dark"] .btn-primary,
+:root[data-sz-theme="dark"] .btn-info,
+:root[data-sz-theme="dark"] .btn-success,
+:root[data-sz-theme="dark"] .btn-warning,
+:root[data-sz-theme="dark"] .btn-danger { color: #0b1220; }
+:root[data-sz-theme="dark"] input.btn-primary,
+:root[data-sz-theme="dark"] input.btn-info { background: var(--sz-primary); border-color: var(--sz-primary); color: #0b1220; }
+:root[data-sz-theme="dark"] input.btn-success { background: var(--sz-success); border-color: var(--sz-success); color: #0b1220; }
+:root[data-sz-theme="dark"] input.btn-warning { background: var(--sz-warning); border-color: var(--sz-warning); color: #0b1220; }
+:root[data-sz-theme="dark"] input.btn-danger { background: var(--sz-danger); border-color: var(--sz-danger); color: #0b1220; }
+:root[data-sz-theme="dark"] input.btn-default { background: var(--sz-surface); border-color: var(--sz-border); color: var(--sz-text); }
+
+/* --------------------------------------------------------------------------
+   7. Data tables
+   -------------------------------------------------------------------------- */
+.table {
+  color: var(--sz-text);
+  background: var(--sz-surface);
+  border-color: var(--sz-border);
+  margin-bottom: 16px;
+}
+.table > thead > tr > th {
+  background: var(--sz-soft);
+  color: var(--sz-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  border-bottom: 1px solid var(--sz-border);
+  padding: 11px 12px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.table > tbody > tr > td,
+.table > tbody > tr > th,
+.table > tfoot > tr > td {
+  padding: 10px 12px;
+  vertical-align: middle;
+  border-top: 1px solid var(--sz-border);
+}
+.table > tbody > tr > th { font-weight: 600; color: var(--sz-text); }
+.table-bordered,
+.table-bordered > thead > tr > th,
+.table-bordered > tbody > tr > td { border-color: var(--sz-border); }
+.table-striped > tbody > tr:nth-of-type(odd) { background: var(--sz-soft); }
+/* the template paints stripes on the cells, not the row - restate so dark mode is correct */
+.table-striped > tbody > tr:nth-child(2n+1) > td,
+.table-striped > tbody > tr:nth-child(2n+1) > th,
+.table-striped > tbody > tr:nth-of-type(odd) > td,
+.table-striped > tbody > tr:nth-of-type(odd) > th { background-color: var(--sz-soft); }
+.table-hover > tbody > tr:hover > td,
+.table-hover > tbody > tr:hover > th { background-color: #eef4ff; background-color: color-mix(in srgb, var(--sz-primary) 7%, var(--sz-surface)); }
+.table > thead > tr > th a { color: inherit; }
+.table .btn .fa { margin: 0; }
+.table-responsive { border-radius: var(--sz-radius-sm); }
+/* long lists: keep the header in view */
+.table-scroll-header thead > tr > th { position: sticky; top: 0; z-index: 1; }
+.dataTable thead th { border-bottom-width: 1px !important; }
+.dataTables_wrapper .dataTables_filter input,
+.dataTables_wrapper .dataTables_length select { min-height: 34px; padding: 5px 10px; border: 1px solid var(--sz-border); border-radius: var(--sz-radius-sm); margin-left: 6px; }
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  color: var(--sz-text) !important;
+}
+.dataTables_wrapper .dataTables_paginate .paginate_button:hover { background: var(--sz-soft); border-color: var(--sz-border); }
+.dataTables_wrapper .dataTables_paginate .paginate_button.current { background: var(--sz-primary); color: #fff !important; border-color: var(--sz-primary); }
+
+/* --------------------------------------------------------------------------
+   8. Labels, badges, alerts, tabs, pagination, dropdowns
+   -------------------------------------------------------------------------- */
+.label {
+  border-radius: 6px;
+  padding: .35em .7em;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-shadow: none;
+}
+.label-default, .label-primary { background: var(--sz-primary); }
+.label-success { background: var(--sz-success); }
+.label-warning { background: var(--sz-warning); }
+.label-danger { background: var(--sz-danger); }
+.label-info { background: #0ea5e9; }
+.label-grey, .label-default[href] { background: #64748b; }
+.badge { font-weight: 700; box-shadow: none; }
+
+.alert {
+  border-radius: var(--sz-radius-sm);
+  border: 1px solid var(--sz-border);
+  color: var(--sz-text);
+  box-shadow: none;
+  padding: 13px 16px;
+}
+.alert-success { background: color-mix(in srgb, var(--sz-success) 10%, var(--sz-surface)); border-color: color-mix(in srgb, var(--sz-success) 35%, var(--sz-border)); }
+.alert-info { background: color-mix(in srgb, var(--sz-primary) 8%, var(--sz-surface)); border-color: color-mix(in srgb, var(--sz-primary) 30%, var(--sz-border)); }
+.alert-warning { background: color-mix(in srgb, var(--sz-warning) 12%, var(--sz-surface)); border-color: color-mix(in srgb, var(--sz-warning) 35%, var(--sz-border)); }
+.alert-danger { background: color-mix(in srgb, var(--sz-danger) 10%, var(--sz-surface)); border-color: color-mix(in srgb, var(--sz-danger) 35%, var(--sz-border)); }
+.alert .close { color: var(--sz-text); opacity: .6; }
+
+.nav-tabs { border-bottom: 1px solid var(--sz-border); }
+.nav-tabs > li > a { color: var(--sz-muted); font-weight: 600; border-radius: var(--sz-radius-sm) var(--sz-radius-sm) 0 0; }
+.nav-tabs > li > a:hover { background: var(--sz-soft); border-color: transparent; }
+.nav-tabs > li.active > a, .nav-tabs > li.active > a:hover, .nav-tabs > li.active > a:focus {
+  color: var(--sz-text);
+  background: var(--sz-surface);
+  border: 1px solid var(--sz-border);
+  border-bottom-color: var(--sz-surface);
+  font-weight: 700;
+}
+.nav-pills > li > a { color: var(--sz-muted); }
+.nav-pills > li.active > a, .nav-pills > li.active > a:hover, .nav-pills > li.active > a:focus { background: var(--sz-primary); }
+
+.pagination > li > a, .pagination > li > span {
+  color: var(--sz-text);
+  background: var(--sz-surface);
+  border-color: var(--sz-border);
+  border-radius: 6px;
+  margin: 0 3px;
+  padding: 6px 11px;
+}
+.pagination > li > a:hover { background: var(--sz-soft); border-color: var(--sz-border); }
+.pagination > .active > a, .pagination > .active > a:hover, .pagination > .active > a:focus {
+  background: var(--sz-primary); border-color: var(--sz-primary); color: #fff;
+}
+.pagination > .disabled > a { color: var(--sz-muted); opacity: .5; }
+
+.dropdown-menu {
+  background: var(--sz-surface);
+  border: 1px solid var(--sz-border);
+  border-radius: var(--sz-radius-sm);
+  box-shadow: var(--sz-shadow-hover);
+  padding: 6px;
+}
+.dropdown-menu > li > a { color: var(--sz-text); border-radius: 6px; padding: 7px 12px; }
+.dropdown-menu > li > a:hover, .dropdown-menu > li > a:focus { background: var(--sz-soft); color: var(--sz-text); }
+.dropdown-menu > .active > a, .dropdown-menu > .active > a:hover { background: var(--sz-primary); color: #fff; }
+.dropdown-header { color: var(--sz-muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+.bootstrap-select .dropdown-menu li a { min-height: 34px; display: flex; align-items: center; }
+.bootstrap-select .dropdown-menu li a.opt { padding-left: 28px; }
+.bootstrap-select .bs-searchbox .form-control { min-height: 34px; padding: 5px 10px; }
+.open > .dropdown-toggle.btn-default { background: var(--sz-soft); }
+
+.tooltip-inner { border-radius: 6px; background: var(--sz-text); }
+.tooltip.top .tooltip-arrow { border-top-color: var(--sz-text); }
+.tooltip.bottom .tooltip-arrow { border-bottom-color: var(--sz-text); }
+.popover { background: var(--sz-surface); border: 1px solid var(--sz-border); border-radius: var(--sz-radius-sm); box-shadow: var(--sz-shadow-hover); }
+.popover-title { background: var(--sz-soft); border-bottom: 1px solid var(--sz-border); color: var(--sz-text); }
+
+/* --------------------------------------------------------------------------
+   9. Widgets (dashboard) & small polish
+   -------------------------------------------------------------------------- */
+.page-content-wrap .widget { border-radius: var(--sz-radius); box-shadow: var(--sz-shadow); }
+.page-content-wrap .widget:hover { box-shadow: var(--sz-shadow-hover); }
+.page-content-wrap .widget-title { color: var(--sz-muted); }
+.page-content-wrap .widget-int { font-variant-numeric: tabular-nums; }
+.progress { border-radius: 999px; background: var(--sz-soft); box-shadow: none; height: 8px; }
+.progress-bar { box-shadow: none; background: var(--sz-primary); }
+.progress-bar-success { background: var(--sz-success); }
+.progress-bar-warning { background: var(--sz-warning); }
+.progress-bar-danger { background: var(--sz-danger); }
+hr { border-top-color: var(--sz-border); }
+blockquote { border-left-color: var(--sz-border); color: var(--sz-muted); }
+.mess_box, #mess_box strong { font-weight: 600; }
+.close { color: var(--sz-text); opacity: .6; }
+.close:hover { opacity: 1; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #c5cedb; border-radius: 999px; border: 2px solid var(--sz-bg); }
+::-webkit-scrollbar-track { background: transparent; }
+::selection { background: color-mix(in srgb, var(--sz-primary) 25%, transparent); }
+
+/* the dark-mode switch button: make it sit in the top bar instead of floating */
+#sz-theme-toggle {
+  font-family: var(--sz-font);
+  font-weight: 600;
+  z-index: 10050;
+}
+
+/* --------------------------------------------------------------------------
+   10. Dark-mode specifics that tokens alone cannot cover
+   -------------------------------------------------------------------------- */
+:root[data-sz-theme="dark"] .table-hover > tbody > tr:hover { background: rgba(255, 255, 255, .05); }
+:root[data-sz-theme="dark"] .btn-default:hover { background: #26364c; border-color: #3d4f68; }
+:root[data-sz-theme="dark"] .dropdown-menu > li > a:hover { background: #26364c; }
+:root[data-sz-theme="dark"] .tooltip-inner { background: #e8eef7; color: #101a29; }
+:root[data-sz-theme="dark"] .x-navigation li > a { color: var(--sz-sidebar-text) !important; }
+:root[data-sz-theme="dark"] .form-control[readonly] { color: var(--sz-muted); }
+
+/* --------------------------------------------------------------------------
+   11. Print
+   -------------------------------------------------------------------------- */
+@media print {
+  html body, .page-container, .page-content, .page-content-wrap { background: #fff !important; color: #000 !important; }
+  .panel, .widget, .modal-content, .well { box-shadow: none !important; border-color: #bbb !important; }
+  .table > thead > tr > th { background: #f1f1f1 !important; color: #000 !important; }
+  .btn { box-shadow: none !important; }
+  #sz-theme-toggle, .page-sidebar, .x-navigation.x-navigation-horizontal { display: none !important; }
+  .page-content { margin-left: 0 !important; }
+}
+
+/* --------------------------------------------------------------------------
+   12. Small screens
+   -------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  html body, .page-container, .page-content, .page-content-wrap { font-size: 13px; }
+  .panel-body { padding: 12px; }
+  .btn { white-space: normal; }
+  .table > thead > tr > th, .table > tbody > tr > td { padding: 8px; }
+  .page-content .container { padding-left: 0; padding-right: 0; }
+}
