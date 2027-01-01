@@ -1,21 +1,31 @@
+<?php
+// Company name for the login branding (presentation only; falls back if the
+// database cannot be reached - the login form itself must always render).
+require_once('connect_me.php');
+$sz_company = 'SecurityZone';
+try {
+    $q = DB::conn()->query("SELECT COALESCE(NULLIF(`short_name`,''), `name`) FROM `setup_company` WHERE `status` = 'Active' LIMIT 1");
+    if ($q) { $r = $q->fetchColumn(); if ($r) { $sz_company = $r; } }
+} catch (Throwable $e) { /* keep the fallback name */ }
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <base href="/">
 
 
-	<title>my creative code</title>
+	<title><?php print htmlspecialchars($sz_company); ?> - Login</title>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-<!--===============================================================================================-->	
-	<link rel="icon" type="login_resourse/image/png" href="login_resourse/images/icons/favicon.ico"/>
+<!--===============================================================================================-->
+	<link rel="icon" type="image/svg+xml" href="img/favicon.svg"/>
 <!--===============================================================================================-->
 	<link rel="stylesheet" type="text/css" href="login_resourse/vendor/bootstrap/css/bootstrap.min.css">
 <!--===============================================================================================-->
 	<link rel="stylesheet" type="text/css" href="login_resourse/fonts/font-awesome-4.7.0/css/font-awesome.min.css">
 <!--===============================================================================================-->
 	<link rel="stylesheet" type="text/css" href="login_resourse/vendor/animate/animate.css">
-<!--===============================================================================================-->	
+<!--===============================================================================================-->
 	<link rel="stylesheet" type="text/css" href="login_resourse/vendor/css-hamburgers/hamburgers.min.css">
 <!--===============================================================================================-->
 	<link rel="stylesheet" type="text/css" href="login_resourse/vendor/select2/select2.min.css">
@@ -23,14 +33,43 @@
 	<link rel="stylesheet" type="text/css" href="login_resourse/css/util.css">
 	<link rel="stylesheet" type="text/css" href="login_resourse/css/main.css">
 <!--===============================================================================================-->
+	<style>
+		/* SecurityZone login theme - overrides the template's vendor colours only */
+		.container-login100 { background: linear-gradient(135deg, #0c192b 0%, #142238 45%, #1e3a5f 100%); }
+		.wrap-login100 { border-radius: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, .35); }
+		.login100-form-title,
+		.sz-brand-name {
+			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+			color: #172033;
+			font-weight: 700;
+		}
+		.login100-form-btn {
+			background: #2563eb;
+			border-radius: 8px;
+			font-weight: 600;
+			letter-spacing: 1px;
+			transition: background-color .15s ease;
+		}
+		.login100-form-btn:hover { background: #1d4ed8; }
+		.sz-brand-pic { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+		.sz-brand-pic img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 14px 32px rgba(37, 99, 235, .35); }
+		.sz-brand-name { font-size: 25px; line-height: 1.2; text-align: center; }
+		.sz-brand-tag { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; font-size: 13px; font-weight: 500; color: #64748b; text-align: center; letter-spacing: .4px; }
+		.sz-footer-note { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; font-size: 12px; font-weight: 500; color: #94a3b8; }
+	</style>
+<!--===============================================================================================-->
 </head>
 <body>
-	
+
 	<div class="limiter">
 		<div class="container-login100">
 			<div class="wrap-login100">
 				<div class="login100-pic js-tilt" data-tilt>
-					<img src="img/logo.jpg" alt="IMG">
+					<div class="sz-brand-pic">
+						<img src="img/favicon.svg" alt="">
+						<div class="sz-brand-name"><?php print htmlspecialchars($sz_company); ?></div>
+						<div class="sz-brand-tag">Inventory &amp; Business Management</div>
+					</div>
 				</div>
 				<form action="/login.inc.php" class="login100-form validate-form" method="post">
 
@@ -103,10 +142,7 @@
 						</a>
 					</div>
 					<div class="text-center p-t-136">
-						<a class="txt2" href="https://mycreativecode.com/">
-							my creative code
-							<i class="fa fa-long-arrow-right m-l-5" aria-hidden="true"></i>
-						</a>
+						<span class="sz-footer-note"><?php print htmlspecialchars($sz_company); ?> &middot; <?php print date('Y'); ?></span>
 					</div>
 				</form>
 			</div>
